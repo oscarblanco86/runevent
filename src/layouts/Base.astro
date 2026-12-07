@@ -1,5 +1,7 @@
 ---
 import "../styles/global.css";
+// Precarga de la fuente de títulos: llega antes del primer pintado y evita un segundo layout completo.
+import displayFont from "@fontsource/archivo-narrow/files/archivo-narrow-latin-700-normal.woff2?url";
 import { event } from "../data/event";
 import { site } from "../data/site";
 import DemoBanner from "../components/DemoBanner.astro";
@@ -32,6 +34,7 @@ const brandVars = `:root{--brand-primary:${c.primary};--brand-on-primary:${c.onP
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content={c.primary} />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 

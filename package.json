@@ -12,7 +12,9 @@
     "test": "vitest run",
     "astro": "astro",
     "gen:results": "node scripts/generate-results.mjs",
-    "gen:og": "node scripts/generate-og.mjs"
+    "gen:og": "node scripts/generate-og.mjs",
+    "import:results": "node scripts/import-results.mjs",
+    "gen:routes": "node scripts/generate-routes.mjs"
   },
   "engines": {
     "node": ">=20"

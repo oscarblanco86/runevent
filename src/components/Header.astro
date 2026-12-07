@@ -6,7 +6,7 @@ const path = Astro.url.pathname;
 const isCurrent = (href: string) => path === href || path.startsWith(href);
 ---
 
-<header class="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur">
+<header class="sticky top-0 z-40 border-b border-line bg-paper">
   <div class="container-x flex h-16 items-center justify-between gap-4">
     <a href="/" class="flex items-center gap-2.5 font-display font-extrabold leading-none">
       <img src={event.logo.src} alt="" width="36" height="36" class="size-9" />

@@ -18,8 +18,8 @@ const units = [
   <ol class="grid grid-cols-4 gap-2" aria-hidden="true">
     {
       units.map(([k, label]) => (
-        <li class="rounded-md bg-ink px-1 py-2 text-center text-paper">
-          <span data-cd={k} class="num block font-display text-3xl font-extrabold sm:text-4xl">
+        <li class="rounded-md bg-ink px-1 py-2 text-center text-paper [contain:layout_paint]">
+          <span data-cd={k} class="num block h-9 font-display text-3xl font-extrabold [contain:strict] sm:h-10 sm:text-4xl">
             --
           </span>
           <span class="text-xs tracking-wider uppercase opacity-80">{label}</span>
