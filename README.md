@@ -215,8 +215,8 @@ Karvonen, VO₂máx estimado, edad el día de la carrera y contraste de los colo
 
 ## Rendimiento y accesibilidad
 
-Lighthouse 13 en **móvil** (emulación por defecto: Moto G Power, 4× CPU, 4G lenta), contra
-`npm run preview`:
+Lighthouse 13 en **móvil** (emulación por defecto: Moto G Power, 4× CPU, 4G lenta). En local,
+contra `npm run preview`:
 
 <!-- LIGHTHOUSE:START -->
 Medición del 7 de diciembre de 2026, mediana de 3 corridas por página:
@@ -232,6 +232,16 @@ Medición del 7 de diciembre de 2026, mediana de 3 corridas por página:
 | `/inscripcion/` | 100 | 100 | 100 | 100 | 0.7 s | 0 ms | 0 |
 | `/informacion/` | 100 | 100 | 100 | 100 | 0.6 s | 40 ms | 0 |
 | `/como-funciona/` | 100 | 100 | 100 | 100 | 0.6 s | 10 ms | 0 |
+
+**En producción** (`https://runevent.coderhn.dev`, Netlify), mismo método:
+
+| Página | Rendimiento | Accesibilidad | Buenas prácticas | SEO | LCP | TBT | CLS |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `/` | 96 | 100 | 100 | 100 | 0.8 s | 240 ms | 0.003 |
+| `/rutas/21k/` | 97 | 100 | 96 | 100 | 2.2 s | 140 ms | 0 |
+| `/resultados/` | 100 | 100 | 100 | 100 | 1.1 s | 90 ms | 0.003 |
+| `/calculadoras/` | 100 | 100 | 100 | 100 | 0.9 s | 50 ms | 0 |
+| `/inscripcion/` | 100 | 100 | 100 | 100 | 0.9 s | 20 ms | 0.003 |
 
 Con la máquina cargada (*benchmarkIndex* ~700–1000 en vez de ~2200–3100), el rendimiento de
 algunas páginas bajó a 71–85 en corridas anteriores, por el tiempo de estilo y layout. Las
@@ -293,7 +303,6 @@ Placeholders, marcados en el sitio:
 
 Pendiente:
 
-- Medir Lighthouse sobre la URL publicada en Netlify (la medición incluida es local).
 - Cupos en tiempo real (en la demo son estáticos). Requeriría un backend, que queda fuera de alcance.
 - Versión en inglés (no se pidió; la estructura de `src/data/` lo permitiría).
 - Fotografía real del evento y del recorrido.
