@@ -1,0 +1,219 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHeader from "../components/PageHeader.astro";
+import { event } from "../data/event";
+import { site } from "../data/site";
+import { categories } from "../data/categories";
+import results from "../data/results.json";
+import type { ResultRow } from "../data/types";
+import { formatTime } from "../lib/calc";
+
+const rows = results as ResultRow[];
+const catOrder = categories.map((c) => c.id);
+const ageLabels = new Map(categories.flatMap((c) => c.ageGroups.map((g) => [g.id, g.label.replace(/\s*\(.*\)/, "")] as const)));
+const ageIds = [...new Set(categories.flatMap((c) => c.ageGroups.map((g) => g.id)))];
+const branchLabel = { F: "Femenina", M: "Masculina" } as const;
+
+// Posiciones general y por rama dentro de cada distancia.
+const ranked = catOrder.flatMap((cat) => {
+  const c = categories.find((x) => x.id === cat)!;
+  const list = rows.filter((r) => r.category === cat).sort((a, b) => a.time - b.time);
+  const byBranch = { F: 0, M: 0 };
+  return list.map((r, i) => ({ ...r, pos: i + 1, posBranch: ++byBranch[r.branch], pace: formatTime(r.time / c.distanceKm) }));
+});
+---
+
+<Base
+  title={`Resultados ${site.resultsEdition}`}
+  description={`Resultados de la edición ${site.resultsEdition} de ${event.name}: busca por nombre o dorsal y filtra por distancia, rama y categoría.`}
+>
+  <PageHeader
+    eyebrow={`Edición ${site.resultsEdition}`}
+    title="Resultados"
+    lead="Tiempos oficiales con chip. Busca tu nombre o tu número de dorsal."
+  >
+    <p class="mt-3 text-sm text-muted">Demo: corredores y tiempos ficticios.</p>
+  </PageHeader>
+
+  <div class="container-x py-10">
+    <form id="filters" class="grid gap-4 rounded-lg bg-surface p-4 sm:grid-cols-2 lg:grid-cols-5" role="search" aria-label="Filtrar resultados">
+      <div class="sm:col-span-2 lg:col-span-1">
+        <label class="label" for="f-q">Nombre o dorsal</label>
+        <input class="field" id="f-q" name="q" type="search" placeholder="Ej. María o 2015" autocomplete="off" />
+      </div>
+      <div>
+        <label class="label" for="f-cat">Distancia</label>
+        <select class="field" id="f-cat" name="cat">
+          <option value="">Todas</option>
+          {categories.map((c) => <option value={c.id}>{c.name}</option>)}
+        </select>
+      </div>
+      <div>
+        <label class="label" for="f-branch">Rama</label>
+        <select class="field" id="f-branch" name="branch">
+          <option value="">Ambas</option>
+          <option value="F">Femenina</option>
+          <option value="M">Masculina</option>
+        </select>
+      </div>
+      <div>
+        <label class="label" for="f-age">Categoría por edad</label>
+        <select class="field" id="f-age" name="age">
+          <option value="">Todas</option>
+          {ageIds.map((id) => <option value={id}>{ageLabels.get(id)}</option>)}
+        </select>
+      </div>
+      <div>
+        <label class="label" for="f-sort">Orden</label>
+        <select class="field" id="f-sort" name="sort">
+          <option value="asc">Más rápido primero</option>
+          <option value="desc">Más lento primero</option>
+        </select>
+      </div>
+    </form>
+
+    <p id="count" class="mt-6 mb-3 font-semibold" aria-live="polite">{ranked.length} corredores</p>
+
+    <div class="results-wrap">
+      <table class="results num w-full text-left">
+        <caption class="sr-only">Resultados {site.resultsEdition}. Posición general dentro de cada distancia.</caption>
+        <thead>
+          <tr class="border-b-2 border-ink text-sm">
+            <th scope="col">Pos.</th>
+            <th scope="col">Dorsal</th>
+            <th scope="col">Nombre</th>
+            <th scope="col">Distancia</th>
+            <th scope="col">Rama</th>
+            <th scope="col">Categoría</th>
+            <th scope="col">Tiempo</th>
+            <th scope="col">Ritmo</th>
+          </tr>
+        </thead>
+        <tbody id="rows">
+          {
+            ranked.map((r) => (
+              <tr data-q={`${r.name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")} ${r.bib}`} data-cat={r.category} data-branch={r.branch} data-age={r.ageGroup} data-time={r.time} data-order={catOrder.indexOf(r.category)}>
+                <td data-l="Pos." class="pos">
+                  <span class="font-bold">{r.pos}</span>
+                  <span class="text-xs text-muted"> ({r.branch}{r.posBranch})</span>
+                </td>
+                <td data-l="Dorsal">{r.bib}</td>
+                <th scope="row" class="name">
+                  {r.name}
+                  <span class="meta block text-sm font-normal text-muted md:hidden">
+                    #{r.bib} · {r.category.toUpperCase()} · {ageLabels.get(r.ageGroup)} {r.branch} · {r.pace} /km
+                  </span>
+                </th>
+                <td data-l="Distancia">{r.category.toUpperCase()}</td>
+                <td data-l="Rama">{branchLabel[r.branch]}</td>
+                <td data-l="Categoría">{ageLabels.get(r.ageGroup)}</td>
+                <td data-l="Tiempo" class="time font-bold">{formatTime(r.time)}</td>
+                <td data-l="Ritmo">{r.pace} /km</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+      <p id="empty" hidden class="py-10 text-center text-muted">No hay resultados con esos filtros.</p>
+    </div>
+    <p class="mt-4 text-sm text-muted">«F3» o «M3» indica la posición dentro de la rama femenina o masculina.</p>
+  </div>
+</Base>
+
+<style>
+  .results th,
+  .results td {
+    padding: 0.6rem 0.75rem 0.6rem 0;
+  }
+  .results tbody tr {
+    border-bottom: 1px solid var(--color-line);
+  }
+  .results tbody th {
+    font-weight: 600;
+  }
+  /* Móvil: cada fila se convierte en una tarjeta (posición | nombre y datos | tiempo). */
+  @media (max-width: 47.99rem) {
+    .results thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .results tbody tr:not([hidden]) {
+      display: grid;
+      grid-template-columns: 3.25rem 1fr auto;
+      align-items: start;
+      gap: 0.75rem;
+      padding: 0.85rem 0;
+    }
+    .results td,
+    .results th {
+      padding: 0;
+    }
+    .results td:not(.pos, .time) {
+      display: none;
+    }
+    .results .pos {
+      font-size: 1.15rem;
+    }
+    .results .pos .text-xs {
+      display: block;
+    }
+    .results .time {
+      font-size: 1.05rem;
+      text-align: right;
+    }
+  }
+</style>
+
+<script>
+  const form = document.getElementById("filters") as HTMLFormElement;
+  const tbody = document.getElementById("rows")!;
+  const rows = Array.from(tbody.querySelectorAll<HTMLTableRowElement>("tr"));
+  const count = document.getElementById("count")!;
+  const empty = document.getElementById("empty")!;
+  const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+
+  // Permite compartir filtros por URL: /resultados/?cat=10k&q=maria
+  const params = new URLSearchParams(location.search);
+  for (const [k, v] of params) {
+    const el = form.elements.namedItem(k) as HTMLInputElement | HTMLSelectElement | null;
+    if (el) el.value = v;
+  }
+
+  function apply() {
+    const f = new FormData(form);
+    const q = norm(String(f.get("q") ?? ""));
+    const cat = String(f.get("cat") ?? "");
+    const branch = String(f.get("branch") ?? "");
+    const age = String(f.get("age") ?? "");
+    const dir = f.get("sort") === "desc" ? -1 : 1;
+    let n = 0;
+    const visible: HTMLTableRowElement[] = [];
+    for (const r of rows) {
+      const d = r.dataset;
+      const ok = (!q || d.q!.includes(q)) && (!cat || d.cat === cat) && (!branch || d.branch === branch) && (!age || d.age === age);
+      r.hidden = !ok;
+      if (ok) {
+        n++;
+        visible.push(r);
+      }
+    }
+    visible.sort((a, b) => Number(a.dataset.order) - Number(b.dataset.order) || dir * (Number(a.dataset.time) - Number(b.dataset.time)));
+    tbody.append(...visible);
+    count.textContent = `${n} ${n === 1 ? "corredor" : "corredores"}`;
+    empty.hidden = n > 0;
+    const p = new URLSearchParams();
+    for (const [k, v] of f) if (v && !(k === "sort" && v === "asc")) p.set(k, String(v));
+    history.replaceState(null, "", p.size ? `?${p}` : location.pathname);
+  }
+
+  let t: number | undefined;
+  form.addEventListener("input", () => {
+    clearTimeout(t);
+    t = window.setTimeout(apply, 120);
+  });
+  form.addEventListener("submit", (e) => e.preventDefault());
+  if (params.size) apply();
+</script>

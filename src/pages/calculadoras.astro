@@ -1,0 +1,294 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHeader from "../components/PageHeader.astro";
+import { event } from "../data/event";
+import { categories } from "../data/categories";
+
+// Distancias de referencia: las del evento + maratón.
+const distances = [
+  ...categories.map((c) => ({ km: c.distanceKm, label: c.id.toUpperCase() })),
+  { km: 42.195, label: "Maratón" },
+].filter((d, i, arr) => arr.findIndex((x) => x.km === d.km) === i);
+const sections = [
+  ["ritmo", "Ritmo, tiempo y distancia"],
+  ["predictor", "Predictor de tiempos"],
+  ["splits", "Parciales por km"],
+  ["zonas", "Zonas de frecuencia cardíaca"],
+  ["vdot", "VDOT"],
+];
+const disclaimer = "Estimaciones orientativas, no sustituyen consejo médico ni de un entrenador.";
+---
+
+<Base
+  title="Calculadoras para corredores"
+  description="Calcula ritmo, tiempo y distancia, predice tiempos con la fórmula de Riegel, arma tus parciales por km, tus zonas de frecuencia cardíaca (Karvonen) y tu VDOT."
+>
+  <PageHeader eyebrow="Herramientas" title="Calculadoras" lead={`Prepara tu ${event.shortName}: ritmos, parciales, zonas y predicciones con fórmulas publicadas.`}>
+    <p class="mt-5 inline-block rounded-md border-2 border-ink bg-accent px-4 py-2 font-semibold text-on-accent" role="note">
+      ⚠ {disclaimer}
+    </p>
+  </PageHeader>
+
+  <div class="container-x grid gap-10 py-12 lg:grid-cols-[14rem_1fr]">
+    <nav aria-label="Calculadoras" class="lg:sticky lg:top-24 lg:self-start">
+      <ol class="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:gap-1">
+        {
+          sections.map(([id, label], i) => (
+            <li class="shrink-0">
+              <a href={`#${id}`} class="block rounded px-3 py-2 font-medium whitespace-nowrap hover:bg-surface">
+                <span class="num mr-1 text-muted">{i + 1}.</span>
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+
+    <div class="space-y-16">
+      <!-- 1. Ritmo / tiempo / distancia -->
+      <section id="ritmo" aria-labelledby="t-ritmo" class="scroll-mt-24">
+        <h2 id="t-ritmo" class="text-3xl">Ritmo, tiempo y distancia</h2>
+        <p class="mt-2 text-muted">Llena dos campos y deja vacío el que quieres calcular.</p>
+        <form data-calc="pace" class="mt-5 grid gap-4 sm:grid-cols-3" novalidate>
+          <div>
+            <label class="label" for="p-dist">Distancia (km)</label>
+            <input class="field num" id="p-dist" name="dist" inputmode="decimal" list="dist-list" placeholder="10" autocomplete="off" />
+            <datalist id="dist-list">{distances.map((d) => <option value={d.km}>{d.label}</option>)}</datalist>
+          </div>
+          <div>
+            <label class="label" for="p-time">Tiempo</label>
+            <input class="field num" id="p-time" name="time" inputmode="numeric" placeholder="50:00 o 1:45:00" aria-describedby="p-time-h" autocomplete="off" />
+            <p class="hint" id="p-time-h">h:mm:ss o mm:ss</p>
+          </div>
+          <div>
+            <label class="label" for="p-pace">Ritmo (min/km)</label>
+            <input class="field num" id="p-pace" name="pace" inputmode="numeric" placeholder="5:00" aria-describedby="p-pace-h" autocomplete="off" />
+            <p class="hint" id="p-pace-h">mm:ss por kilómetro</p>
+          </div>
+          <div class="flex flex-wrap gap-3 sm:col-span-3">
+            <button class="btn-primary" type="submit">Calcular</button>
+            <button class="btn-ghost" type="reset">Limpiar</button>
+          </div>
+          <output class="block sm:col-span-3" aria-live="polite" data-out></output>
+        </form>
+      </section>
+
+      <!-- 2. Riegel -->
+      <section id="predictor" aria-labelledby="t-pred" class="scroll-mt-24">
+        <h2 id="t-pred" class="text-3xl">Predictor de tiempos</h2>
+        <p class="mt-2 text-muted">
+          Fórmula de Riegel: <span class="num font-semibold">T₂ = T₁ × (D₂ / D₁)<sup>1,06</sup></span>. Usa una carrera reciente hecha a máximo esfuerzo; es menos precisa para
+          distancias muy distintas a la de referencia.
+        </p>
+        <form data-calc="riegel" class="mt-5 grid gap-4 sm:grid-cols-3" novalidate>
+          <div>
+            <label class="label" for="r-dist">Distancia de tu carrera (km)</label>
+            <input class="field num" id="r-dist" name="dist" inputmode="decimal" list="dist-list" placeholder="5" required autocomplete="off" />
+          </div>
+          <div>
+            <label class="label" for="r-time">Tu tiempo</label>
+            <input class="field num" id="r-time" name="time" inputmode="numeric" placeholder="25:00" required aria-describedby="r-time-h" autocomplete="off" />
+            <p class="hint" id="r-time-h">h:mm:ss o mm:ss</p>
+          </div>
+          <div class="flex items-start sm:pt-7"><button class="btn-primary w-full" type="submit">Predecir</button></div>
+          <output class="block sm:col-span-3" aria-live="polite" data-out></output>
+        </form>
+      </section>
+
+      <!-- 3. Splits -->
+      <section id="splits" aria-labelledby="t-splits" class="scroll-mt-24">
+        <h2 id="t-splits" class="text-3xl">Parciales por kilómetro</h2>
+        <p class="mt-2 text-muted">
+          Con «segunda mitad más rápida», la primera mitad va un X % más lenta que tu ritmo medio y la segunda un X % más rápida. El tiempo total es el mismo.
+        </p>
+        <form data-calc="splits" class="mt-5 grid gap-4 sm:grid-cols-2" novalidate>
+          <div>
+            <label class="label" for="s-dist">Distancia</label>
+            <select class="field" id="s-dist" name="dist">
+              {distances.map((d, i) => <option value={d.km} selected={i === 1}>{d.label} ({d.km} km)</option>)}
+            </select>
+          </div>
+          <div>
+            <label class="label" for="s-time">Tiempo meta</label>
+            <input class="field num" id="s-time" name="time" inputmode="numeric" placeholder="55:00" required aria-describedby="s-time-h" autocomplete="off" />
+            <p class="hint" id="s-time-h">h:mm:ss o mm:ss</p>
+          </div>
+          <fieldset class="sm:col-span-2">
+            <legend class="label">Estrategia</legend>
+            <div class="flex flex-wrap gap-x-6 gap-y-2">
+              <label class="flex min-h-11 items-center gap-2"><input type="radio" name="mode" value="even" checked class="size-5 accent-[var(--brand-primary)]" /> Ritmo constante</label>
+              <label class="flex min-h-11 items-center gap-2"><input type="radio" name="mode" value="negative" class="size-5 accent-[var(--brand-primary)]" /> Segunda mitad más rápida</label>
+              <label class="flex items-center gap-2">
+                <span>X =</span>
+                <input class="field num w-20 min-h-11" name="pct" type="number" min="0.5" max="10" step="0.5" value="2" aria-label="Porcentaje de diferencia entre mitades" />
+                <span>%</span>
+              </label>
+            </div>
+          </fieldset>
+          <div class="sm:col-span-2"><button class="btn-primary" type="submit">Calcular parciales</button></div>
+          <output class="block sm:col-span-2" aria-live="polite" data-out></output>
+        </form>
+      </section>
+
+      <!-- 4. Karvonen -->
+      <section id="zonas" aria-labelledby="t-zonas" class="scroll-mt-24">
+        <h2 id="t-zonas" class="text-3xl">Zonas de frecuencia cardíaca</h2>
+        <p class="mt-2 text-muted">
+          Método de Karvonen: <span class="num font-semibold">FC objetivo = (FCmáx − FCreposo) × % intensidad + FCreposo</span>. Si conoces tu FC máxima (de una prueba de esfuerzo o
+          una carrera), escríbela; si no, la estimamos con la fórmula de Tanaka (208 − 0,7 × edad), que puede desviarse ±10 ppm o más.
+        </p>
+        <form data-calc="karvonen" class="mt-5 grid gap-4 sm:grid-cols-3" novalidate>
+          <div>
+            <label class="label" for="k-rest">FC en reposo (ppm)</label>
+            <input class="field num" id="k-rest" name="rest" type="number" inputmode="numeric" min="30" max="110" placeholder="60" required />
+          </div>
+          <div>
+            <label class="label" for="k-max">FC máxima (ppm)</label>
+            <input class="field num" id="k-max" name="max" type="number" inputmode="numeric" min="120" max="230" placeholder="Opcional" aria-describedby="k-max-h" />
+            <p class="hint" id="k-max-h">Déjalo vacío para estimarla por edad.</p>
+          </div>
+          <div>
+            <label class="label" for="k-age">Edad (años)</label>
+            <input class="field num" id="k-age" name="age" type="number" inputmode="numeric" min="12" max="95" placeholder="35" />
+          </div>
+          <div class="sm:col-span-3"><button class="btn-primary" type="submit">Calcular zonas</button></div>
+          <output class="block sm:col-span-3" aria-live="polite" data-out></output>
+        </form>
+      </section>
+
+      <!-- 5. VDOT -->
+      <section id="vdot" aria-labelledby="t-vdot" class="scroll-mt-24">
+        <h2 id="t-vdot" class="text-3xl">VDOT (Daniels)</h2>
+        <p class="mt-2 text-muted">
+          Índice de rendimiento de Jack Daniels y Jimmy Gilbert a partir de una carrera. Con <span class="num">v</span> en m/min y <span class="num">t</span> en minutos:
+          VO₂ = −4,60 + 0,182258·v + 0,000104·v²; %VO₂máx = 0,8 + 0,1894393·e<sup>−0,012778·t</sup> + 0,2989558·e<sup>−0,1932605·t</sup>; VDOT = VO₂ / %VO₂máx.
+        </p>
+        <form data-calc="vdot" class="mt-5 grid gap-4 sm:grid-cols-3" novalidate>
+          <div>
+            <label class="label" for="v-dist">Distancia (km)</label>
+            <input class="field num" id="v-dist" name="dist" inputmode="decimal" list="dist-list" placeholder="10" required autocomplete="off" />
+          </div>
+          <div>
+            <label class="label" for="v-time">Tiempo</label>
+            <input class="field num" id="v-time" name="time" inputmode="numeric" placeholder="50:00" required aria-describedby="v-time-h" autocomplete="off" />
+            <p class="hint" id="v-time-h">h:mm:ss o mm:ss</p>
+          </div>
+          <div class="flex items-start sm:pt-7"><button class="btn-primary w-full" type="submit">Calcular VDOT</button></div>
+          <output class="block sm:col-span-3" aria-live="polite" data-out></output>
+        </form>
+      </section>
+
+      <p class="rounded-md bg-surface p-4 text-sm text-muted">
+        {disclaimer} Las fórmulas suponen condiciones similares a la carrera de referencia: el calor, la altitud y el desnivel de la ruta pueden cambiar mucho el resultado.
+      </p>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { distanceFrom, formatTime, hrMaxTanaka, karvonenZones, paceFrom, parseTime, riegel, splits, timeFor, timeForVdot, vdot } from "../lib/calc";
+
+  const refs = [
+    { km: 5, label: "5K" },
+    { km: 10, label: "10K" },
+    { km: 21.0975, label: "Medio maratón" },
+    { km: 42.195, label: "Maratón" },
+  ];
+  const nf = (n: number, d = 2) => n.toLocaleString("es-HN", { maximumFractionDigits: d });
+  const num = (v: FormDataEntryValue | null) => {
+    const s = String(v ?? "").trim().replace(",", ".");
+    return s === "" ? NaN : Number(s);
+  };
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const note = '<p class="mt-2 text-sm text-muted">Estimación orientativa.</p>';
+  const err = (msg: string) => `<p class="error" role="alert">${esc(msg)}</p>`;
+  const table = (head: string[], rows: string[][], caption: string) =>
+    `<div class="mt-2 overflow-x-auto"><table class="num w-full min-w-[18rem] text-left"><caption class="sr-only">${esc(caption)}</caption><thead class="text-sm text-muted"><tr>${head
+      .map((h) => `<th scope="col" class="py-2 pr-4 font-medium">${h}</th>`)
+      .join("")}</tr></thead><tbody class="divide-y divide-[color:var(--color-line)]">${rows
+      .map((r) => `<tr>${r.map((c, i) => (i === 0 ? `<th scope="row" class="py-2 pr-4 font-semibold">${c}</th>` : `<td class="py-2 pr-4">${c}</td>`)).join("")}</tr>`)
+      .join("")}</tbody></table></div>`;
+  const big = (label: string, value: string) =>
+    `<p class="rounded-md bg-surface p-4"><span class="block text-sm text-muted">${label}</span><span class="num font-display text-4xl font-extrabold" style="font-stretch:78%">${value}</span></p>`;
+
+  const handlers: Record<string, (f: FormData) => string> = {
+    pace(f) {
+      const d = num(f.get("dist"));
+      const t = String(f.get("time") ?? "").trim();
+      const p = String(f.get("pace") ?? "").trim();
+      const filled = [!Number.isNaN(d), t !== "", p !== ""].filter(Boolean).length;
+      if (filled !== 2) return err("Llena exactamente dos campos y deja vacío el que quieres calcular.");
+      if (Number.isNaN(d)) {
+        const ts = parseTime(t), ps = parseTime(p);
+        if (!(ts > 0) || !(ps > 0)) return err("Revisa el formato del tiempo y del ritmo (por ejemplo 50:00 y 5:00).");
+        return big("Distancia", `${nf(distanceFrom(ts, ps))} km`) + note;
+      }
+      if (!(d > 0)) return err("La distancia debe ser mayor que cero.");
+      if (t === "") {
+        const ps = parseTime(p);
+        if (!(ps > 0)) return err("Revisa el formato del ritmo (por ejemplo 5:30).");
+        return big("Tiempo total", formatTime(timeFor(ps, d))) + note;
+      }
+      const ts = parseTime(t);
+      if (!(ts > 0)) return err("Revisa el formato del tiempo (por ejemplo 52:30 o 1:45:00).");
+      const pace = paceFrom(ts, d);
+      return big("Ritmo", `${formatTime(pace)} /km`) + `<p class="mt-2 text-sm text-muted">Velocidad media: ${nf(3600 / pace, 1)} km/h. Estimación orientativa.</p>`;
+    },
+    riegel(f) {
+      const d = num(f.get("dist"));
+      const t = parseTime(String(f.get("time") ?? ""));
+      if (!(d > 0)) return err("Escribe la distancia de tu carrera en km.");
+      if (!(t > 0)) return err("Revisa el formato del tiempo (por ejemplo 25:00).");
+      const rows = refs.map((r) => [r.label, formatTime(riegel(t, d, r.km)), `${formatTime(riegel(t, d, r.km) / r.km)} /km`]);
+      return table(["Distancia", "Tiempo estimado", "Ritmo"], rows, "Tiempos estimados con la fórmula de Riegel") + note;
+    },
+    splits(f) {
+      const d = num(f.get("dist"));
+      const t = parseTime(String(f.get("time") ?? ""));
+      if (!(t > 0)) return err("Escribe tu tiempo meta (por ejemplo 55:00).");
+      const neg = f.get("mode") === "negative";
+      const pct = neg ? num(f.get("pct")) : 0;
+      if (neg && !(pct > 0 && pct <= 10)) return err("El porcentaje debe estar entre 0,5 y 10.");
+      const rows = splits(t, d, pct).map((r) => [`km ${nf(r.km)}`, formatTime(r.split), `${formatTime(r.pace)} /km`, formatTime(r.cumulative)]);
+      return table(["Punto", "Parcial", "Ritmo", "Acumulado"], rows, "Parciales por kilómetro") + note;
+    },
+    karvonen(f) {
+      const rest = num(f.get("rest"));
+      let max = num(f.get("max"));
+      const age = num(f.get("age"));
+      if (!(rest >= 30 && rest <= 110)) return err("Escribe tu FC en reposo (entre 30 y 110 ppm).");
+      let estimated = false;
+      if (Number.isNaN(max)) {
+        if (!(age >= 12 && age <= 95)) return err("Escribe tu FC máxima o tu edad para estimarla.");
+        max = Math.round(hrMaxTanaka(age));
+        estimated = true;
+      }
+      if (!(max > rest + 20 && max <= 230)) return err("La FC máxima debe ser mayor que la de reposo y menor o igual a 230 ppm.");
+      const rows = karvonenZones(max, rest).map((z) => [z.name, `${Math.round(z.from * 100)}–${Math.round(z.to * 100)} %`, `${z.min}–${z.max} ppm`]);
+      const head = estimated
+        ? `<p class="mb-2 rounded-md bg-surface p-3 text-sm"><strong>FC máxima estimada por edad: ${max} ppm.</strong> Es aproximada; si puedes, mídela.</p>`
+        : `<p class="mb-2 text-sm text-muted">FC máxima: ${max} ppm · reposo: ${rest} ppm.</p>`;
+      return head + table(["Zona", "Intensidad", "Pulsaciones"], rows, "Zonas de frecuencia cardíaca por el método de Karvonen") + note;
+    },
+    vdot(f) {
+      const d = num(f.get("dist"));
+      const t = parseTime(String(f.get("time") ?? ""));
+      if (!(d >= 1.5 && d <= 50)) return err("Usa una distancia entre 1,5 y 50 km.");
+      if (!(t > 0)) return err("Revisa el formato del tiempo (por ejemplo 50:00).");
+      const v = vdot(d * 1000, t);
+      if (!(v > 15 && v < 90)) return err("El resultado queda fuera del rango de las tablas (VDOT 15–90). Revisa los datos.");
+      const rows = refs.map((r) => [r.label, formatTime(timeForVdot(v, r.km * 1000)), `${formatTime(timeForVdot(v, r.km * 1000) / r.km)} /km`]);
+      return big("Tu VDOT", nf(v, 1)) + table(["Distancia", "Tiempo equivalente", "Ritmo"], rows, "Tiempos equivalentes para tu VDOT") + note;
+    },
+  };
+
+  document.querySelectorAll<HTMLFormElement>("form[data-calc]").forEach((form) => {
+    const out = form.querySelector<HTMLOutputElement>("[data-out]")!;
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      out.innerHTML = handlers[form.dataset.calc!](new FormData(form));
+    });
+    form.addEventListener("reset", () => (out.innerHTML = ""));
+  });
+</script>
