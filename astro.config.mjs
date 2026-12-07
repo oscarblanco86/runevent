@@ -10,6 +10,7 @@ export default defineConfig({
   site,
   trailingSlash: "ignore",
   integrations: [sitemap({ filter: (page) => !page.includes("/404") })],
-  vite: { plugins: [tailwindcss()] },
+  // Cast: @tailwindcss/vite tipa contra Vite 7 y Astro 5 usa Vite 6 (solo afecta a los tipos).
+  vite: { plugins: [/** @type {any} */ (tailwindcss())] },
   build: { inlineStylesheets: "always" },
 });

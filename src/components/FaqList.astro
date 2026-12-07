@@ -1,0 +1,23 @@
+---
+import type { FaqItem } from "../data/types";
+interface Props {
+  items: FaqItem[];
+}
+const { items } = Astro.props;
+---
+
+<div class="divide-y divide-line border-y border-line">
+  {
+    items.map((f) => (
+      <details class="group py-1">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-semibold [&::-webkit-details-marker]:hidden">
+          {f.q}
+          <span class="grid size-8 shrink-0 place-items-center rounded-full border-2 border-line text-xl leading-none transition-transform group-open:rotate-45" aria-hidden="true">
+            +
+          </span>
+        </summary>
+        <p class="pb-5 text-muted">{f.a}</p>
+      </details>
+    ))
+  }
+</div>

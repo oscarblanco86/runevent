@@ -1,0 +1,105 @@
+---
+// Mapa interactivo (Leaflet + OpenStreetMap). Leaflet se descarga solo cuando
+// el mapa entra en pantalla, para no penalizar la carga inicial.
+import type { RouteData } from "../lib/gpx";
+interface Props {
+  route: RouteData;
+  label: string;
+}
+const { route, label } = Astro.props;
+const payload = JSON.stringify({ line: route.line, waypoints: route.waypoints });
+---
+
+<div class="relative overflow-hidden rounded-md border border-line bg-surface">
+  <div data-route-map={payload} class="h-[360px] w-full sm:h-[460px]" role="region" aria-label={`Mapa de la ruta ${label}`}>
+    <p class="flex h-full items-center justify-center p-6 text-center text-muted" data-map-fallback>
+      Cargando mapa… Si no carga, descarga el GPX o revisa la lista de puntos de la ruta.
+    </p>
+  </div>
+</div>
+
+<script>
+  const labels: Record<string, string> = {
+    salida: "S",
+    meta: "M",
+    hidratacion: "H",
+    medico: "+",
+    giro: "R",
+  };
+
+  async function mount(el: HTMLElement) {
+    const [{ default: L }] = await Promise.all([import("leaflet"), import("leaflet/dist/leaflet.css")]);
+    const data = JSON.parse(el.dataset.routeMap!) as {
+      line: [number, number][];
+      waypoints: { km: number; type: string; label: string; lat: number; lng: number }[];
+    };
+    el.querySelector("[data-map-fallback]")?.remove();
+    const map = L.map(el, { scrollWheelZoom: false, tap: true } as L.MapOptions);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 18,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(map);
+    const css = getComputedStyle(document.documentElement);
+    const primary = css.getPropertyValue("--brand-primary").trim();
+    const poly = L.polyline(data.line, { color: primary, weight: 5, opacity: 0.9 }).addTo(map);
+    // Salida y meta suelen coincidir: se dibuja un solo marcador "S/M".
+    const sameStartFinish =
+      data.waypoints[0] && data.waypoints.at(-1) && Math.abs(data.waypoints[0].lat - data.waypoints.at(-1)!.lat) < 1e-4;
+    data.waypoints.forEach((w, i) => {
+      if (sameStartFinish && w.type === "meta" && i === data.waypoints.length - 1) return;
+      const text = sameStartFinish && w.type === "salida" ? "S/M" : labels[w.type] ?? "•";
+      const icon = L.divIcon({
+        className: "",
+        html: `<span class="route-pin route-pin--${w.type}">${text}</span>`,
+        iconSize: [30, 30],
+        iconAnchor: [15, 15],
+      });
+      L.marker([w.lat, w.lng], { icon, title: w.label, keyboard: true, alt: w.label })
+        .addTo(map)
+        .bindPopup(`<strong>${w.label}</strong><br>km ${w.km.toLocaleString("es-HN", { maximumFractionDigits: 1 })}`);
+    });
+    map.fitBounds(poly.getBounds(), { padding: [24, 24] });
+  }
+
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        io.unobserve(e.target);
+        mount(e.target as HTMLElement).catch(() => {
+          const p = e.target.querySelector("[data-map-fallback]");
+          if (p) p.textContent = "No se pudo cargar el mapa. Descarga el GPX para ver la ruta.";
+        });
+      }
+    },
+    { rootMargin: "200px" },
+  );
+  document.querySelectorAll<HTMLElement>("[data-route-map]").forEach((el) => io.observe(el));
+</script>
+
+<style is:global>
+  .route-pin {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    font: 700 12px/1 system-ui, sans-serif;
+    background: var(--brand-ink);
+    color: #fff;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  }
+  .route-pin--salida,
+  .route-pin--meta {
+    background: var(--brand-primary);
+    color: var(--brand-on-primary);
+  }
+  .route-pin--hidratacion {
+    background: var(--brand-accent);
+    color: var(--brand-on-accent);
+  }
+  .route-pin--medico {
+    background: #b42318;
+  }
+</style>

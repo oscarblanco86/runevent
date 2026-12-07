@@ -48,7 +48,7 @@ const brandVars = `:root{--brand-primary:${c.primary};--brand-on-primary:${c.onP
     <meta name="twitter:card" content="summary_large_image" />
 
     <style set:html={brandVars}></style>
-    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <slot name="head" />
   </head>
   <body class="flex min-h-dvh flex-col">

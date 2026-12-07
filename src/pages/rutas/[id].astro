@@ -1,0 +1,91 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import ElevationProfile from "../../components/ElevationProfile.astro";
+import RouteMap from "../../components/RouteMap.astro";
+import { event } from "../../data/event";
+import { categories } from "../../data/categories";
+import type { Category } from "../../data/types";
+import { loadRoute } from "../../lib/gpx";
+import { fmtClock, fmtDuration, fmtKm } from "../../lib/format";
+
+export function getStaticPaths() {
+  return categories.map((c) => ({ params: { id: c.id }, props: { category: c } }));
+}
+const { category: c } = Astro.props as { category: Category };
+const r = loadRoute(c);
+const typeLabel: Record<string, string> = {
+  salida: "Salida",
+  meta: "Meta",
+  hidratacion: "Hidratación",
+  medico: "Médico",
+  giro: "Retorno",
+};
+---
+
+<Base
+  title={`Ruta ${c.name}`}
+  description={`Mapa interactivo de la ruta ${c.name} de ${event.name}: ${fmtKm(c.distanceKm)}, ${r.gain} m de desnivel positivo, puntos de hidratación y descarga del GPX.`}
+>
+  <PageHeader eyebrow="Rutas" title={`Ruta ${c.name}`} lead={c.summary}>
+    <nav aria-label="Otras distancias" class="mt-6 flex flex-wrap gap-2">
+      {
+        categories.map((o) => (
+          <a
+            href={`/rutas/${o.id}/`}
+            aria-current={o.id === c.id ? "page" : undefined}
+            class="rounded-full border-2 border-ink px-4 py-1.5 font-semibold aria-[current=page]:bg-ink aria-[current=page]:text-paper"
+          >
+            {o.id.toUpperCase()}
+          </a>
+        ))
+      }
+    </nav>
+  </PageHeader>
+
+  <div class="container-x grid gap-10 py-12 lg:grid-cols-[1.7fr_1fr]">
+    <div class="space-y-8">
+      <RouteMap route={r} label={c.name} />
+      <section aria-labelledby="profile-title">
+        <h2 id="profile-title" class="mb-4 text-2xl sm:text-3xl">Perfil de elevación</h2>
+        <ElevationProfile route={r} distanceKm={c.distanceKm} />
+      </section>
+    </div>
+
+    <aside class="space-y-8">
+      <dl class="grid grid-cols-2 gap-4 rounded-lg bg-surface p-5">
+        <div><dt class="text-sm text-muted">Distancia oficial</dt><dd class="num text-2xl font-bold">{fmtKm(c.distanceKm)}</dd></div>
+        <div><dt class="text-sm text-muted">Desnivel +/−</dt><dd class="num text-2xl font-bold">{r.gain} / {r.loss} m</dd></div>
+        <div><dt class="text-sm text-muted">Altitud mín./máx.</dt><dd class="num text-lg font-bold">{r.minEle}–{r.maxEle} m</dd></div>
+        <div><dt class="text-sm text-muted">Salida · límite</dt><dd class="num text-lg font-bold">{fmtClock(c.startTime)} · {fmtDuration(c.cutoffMinutes)}</dd></div>
+      </dl>
+
+      <section aria-labelledby="wp-title">
+        <h2 id="wp-title" class="mb-3 text-2xl">Puntos de la ruta</h2>
+        <ol class="divide-y divide-line border-y border-line">
+          {
+            r.waypoints.map((w) => (
+              <li class="flex items-baseline gap-3 py-3">
+                <span class="num w-16 shrink-0 font-semibold">km {w.km.toLocaleString("es-HN", { maximumFractionDigits: 1 })}</span>
+                <span>
+                  {w.label}
+                  <span class="block text-sm text-muted">{typeLabel[w.type]} · {Math.round(w.ele)} m</span>
+                </span>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      <div class="space-y-3">
+        <a href={r.gpxUrl} download={`${event.shortName.toLowerCase().replace(/\s+/g, "-")}-${c.id}.gpx`} class="btn-primary w-full">
+          Descargar GPX ({c.id.toUpperCase()})
+        </a>
+        <p class="text-sm text-muted">
+          Ábrelo en tu reloj o en apps como Strava, Garmin Connect o Komoot. Longitud del archivo: {fmtKm(Number(r.lengthKm.toFixed(2)))}.
+          Demo: trazado sintético que no sigue calles reales.
+        </p>
+      </div>
+    </aside>
+  </div>
+</Base>

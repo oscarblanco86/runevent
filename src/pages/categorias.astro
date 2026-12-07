@@ -1,0 +1,96 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHeader from "../components/PageHeader.astro";
+import { event } from "../data/event";
+import { categories } from "../data/categories";
+import { loadRoute } from "../lib/gpx";
+import { fmtClock, fmtDate, fmtDuration, fmtKm, fmtMoney } from "../lib/format";
+import { sportsEventJsonLd } from "../lib/seo";
+---
+
+<Base
+  title="Categorías y precios"
+  description={`Precios, cupos, edades mínimas y categorías por edad y rama de ${event.name} ${event.edition}: ${categories.map((c) => `${c.id.toUpperCase()} ${fmtMoney(c.price)}`).join(", ")}.`}
+  jsonLd={sportsEventJsonLd(Astro.site!)}
+>
+  <PageHeader
+    eyebrow={`${fmtDate(event.startDate, { dateStyle: "long" })} · ${event.venue.city}`}
+    title="Categorías y precios"
+    lead="Cada distancia premia por rama (femenina y masculina) en la clasificación general y en cada categoría por edad. La edad que cuenta es la cumplida el día de la carrera."
+  />
+
+  <div class="container-x space-y-16 py-14">
+    {
+      categories.map((c) => {
+        const r = loadRoute(c);
+        const left = Math.max(0, c.capacity - c.registered);
+        const pct = Math.min(100, Math.round((c.registered / c.capacity) * 100));
+        return (
+          <section id={c.id} aria-labelledby={`h-${c.id}`} class="grid gap-8 lg:grid-cols-[1fr_22rem]">
+            <div>
+              <p class="font-display text-7xl font-extrabold text-primary sm:text-8xl" style="font-stretch:70%" aria-hidden="true">
+                {c.id.toUpperCase()}
+              </p>
+              <h2 id={`h-${c.id}`} class="mt-1 text-3xl sm:text-4xl">{c.name}</h2>
+              <p class="mt-3 max-w-2xl text-lg text-muted">{c.summary}</p>
+
+              <dl class="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-6 sm:grid-cols-4">
+                <div><dt class="text-sm text-muted">Distancia</dt><dd class="num font-semibold">{fmtKm(c.distanceKm)}</dd></div>
+                <div><dt class="text-sm text-muted">Salida</dt><dd class="num font-semibold">{fmtClock(c.startTime)}</dd></div>
+                <div><dt class="text-sm text-muted">Tiempo límite</dt><dd class="num font-semibold">{fmtDuration(c.cutoffMinutes)}</dd></div>
+                <div><dt class="text-sm text-muted">Edad mínima</dt><dd class="num font-semibold">{c.minAge} años</dd></div>
+                <div><dt class="text-sm text-muted">Desnivel +</dt><dd class="num font-semibold">{r.gain} m</dd></div>
+                <div class="col-span-2 sm:col-span-3"><dt class="text-sm text-muted">Superficie</dt><dd class="font-semibold">{c.surface}</dd></div>
+              </dl>
+
+              <div class="mt-8 grid gap-8 sm:grid-cols-2">
+                <div>
+                  <h3 class="mb-3 text-xl" style="font-stretch:90%">Categorías por edad</h3>
+                  <table class="w-full text-left">
+                    <caption class="sr-only">Categorías por edad de {c.name}, para rama femenina y masculina</caption>
+                    <thead class="text-sm text-muted">
+                      <tr><th scope="col" class="py-1 font-medium">Categoría</th><th scope="col" class="py-1 font-medium">Ramas</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-line">
+                      {c.ageGroups.map((g) => (
+                        <tr><th scope="row" class="py-2 font-semibold">{g.label}</th><td class="py-2">F · M</td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <div>
+                  <h3 class="mb-3 text-xl" style="font-stretch:90%">Incluye</h3>
+                  <ul class="space-y-2">
+                    {c.includes.map((i) => (
+                      <li class="flex gap-2"><span class="text-primary" aria-hidden="true">✓</span>{i}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <aside class="self-start rounded-lg border-2 border-ink bg-paper p-6 shadow-[6px_6px_0_var(--brand-ink)]" aria-label={`Precio y cupo de ${c.name}`}>
+              <p class="text-sm text-muted">Precio de inscripción</p>
+              <p class="num font-display text-5xl font-extrabold" style="font-stretch:78%">{fmtMoney(c.price)}</p>
+              <p class="mt-5 flex justify-between text-sm">
+                <span>Cupo</span>
+                <span class="num font-semibold">{c.registered} / {c.capacity}</span>
+              </p>
+              <div class="mt-1 h-2.5 rounded bg-surface" role="img" aria-label={`${pct} % del cupo ocupado`}>
+                <div class="h-full rounded bg-accent" style={`width:${pct}%`} />
+              </div>
+              <p class="mt-2 text-sm font-semibold">{left > 0 ? `Quedan ${left} cupos` : "Cupo agotado"}</p>
+              <p class="mt-1 text-xs text-muted">Dato de demostración, no se actualiza en tiempo real.</p>
+              {left > 0 && event.registration.open ? (
+                <a href={`/inscripcion/?categoria=${c.id}`} class="btn-primary mt-5 w-full">Inscribirme en {c.id.toUpperCase()}</a>
+              ) : (
+                <p class="mt-5 rounded bg-surface p-3 text-center font-semibold">Inscripciones cerradas</p>
+              )}
+              <a href={`/rutas/${c.id}/`} class="mt-3 block text-center font-semibold text-primary underline hover:no-underline">Ver ruta</a>
+            </aside>
+          </section>
+        );
+      })
+    }
+  </div>
+</Base>

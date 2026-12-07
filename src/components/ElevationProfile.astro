@@ -1,0 +1,56 @@
+---
+// Perfil de elevación como SVG estático (generado en build, sin JS).
+import type { RouteData } from "../lib/gpx";
+import { fmtKm } from "../lib/format";
+
+interface Props {
+  route: RouteData;
+  distanceKm: number;
+  compact?: boolean;
+}
+const { route, distanceKm, compact = false } = Astro.props;
+const W = 800;
+const H = compact ? 180 : 240;
+const pad = { l: 44, r: 12, t: 14, b: 28 };
+// Escala vertical con un margen mínimo de 60 m para no exagerar rutas planas.
+const span = Math.max(60, route.maxEle - route.minEle);
+const lo = Math.floor((route.minEle - span * 0.15) / 10) * 10;
+const hi = Math.ceil((route.minEle + span * 1.1) / 10) * 10;
+const x = (km: number) => pad.l + (km / distanceKm) * (W - pad.l - pad.r);
+const y = (e: number) => pad.t + (1 - (e - lo) / (hi - lo)) * (H - pad.t - pad.b);
+const line = route.profile.map(([k, e], i) => `${i ? "L" : "M"}${x(k).toFixed(1)},${y(e).toFixed(1)}`).join("");
+const area = `${line}L${x(distanceKm)},${H - pad.b}L${x(0)},${H - pad.b}Z`;
+const kmStep = distanceKm > 12 ? 5 : distanceKm > 6 ? 2 : 1;
+const kmTicks = Array.from({ length: Math.floor(distanceKm / kmStep) + 1 }, (_, i) => i * kmStep);
+const eleTicks = [lo, Math.round((lo + hi) / 20) * 10, hi];
+const marks = route.waypoints.filter((w) => w.type !== "salida" && w.type !== "meta");
+---
+
+<figure class="w-full">
+  <svg viewBox={`0 0 ${W} ${H}`} class="h-auto w-full" role="img" aria-labelledby={`prof-${route.id}`}>
+    <title id={`prof-${route.id}`}>
+      Perfil de elevación: de {route.minEle} a {route.maxEle} m de altitud, {route.gain} m de desnivel positivo en {fmtKm(distanceKm)}.
+    </title>
+    {eleTicks.map((e) => <line x1={pad.l} x2={W - pad.r} y1={y(e)} y2={y(e)} stroke="currentColor" stroke-opacity="0.12" />)}
+    {eleTicks.map((e) => <text x={pad.l - 6} y={y(e) + 4} text-anchor="end" font-size="12" fill="currentColor" opacity="0.75">{e}</text>)}
+    <path d={area} fill="var(--brand-primary)" fill-opacity="0.16" />
+    <path d={line} fill="none" stroke="var(--brand-primary)" stroke-width="2.5" stroke-linejoin="round" />
+    {
+      marks.map((w) => (
+        <g>
+          <line x1={x(w.km)} x2={x(w.km)} y1={y(w.ele)} y2={H - pad.b} stroke="var(--brand-ink)" stroke-dasharray="3 3" stroke-opacity="0.5" />
+          <circle cx={x(w.km)} cy={y(w.ele)} r="5" fill={w.type === "hidratacion" ? "var(--brand-accent)" : "var(--brand-ink)"} stroke="var(--brand-paper)" stroke-width="2" />
+        </g>
+      ))
+    }
+    {kmTicks.map((k) => <text x={x(k)} y={H - 8} text-anchor="middle" font-size="12" fill="currentColor" opacity="0.75">{k}</text>)}
+    <text x={W - pad.r} y={H - 8} text-anchor="end" font-size="12" fill="currentColor" opacity="0.75" dx="0" dy="-14">km</text>
+  </svg>
+  {!compact && (
+    <figcaption class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
+      <span><span class="mr-1 inline-block size-3 rounded-full bg-accent align-middle" />Hidratación</span>
+      <span><span class="mr-1 inline-block size-3 rounded-full bg-ink align-middle" />Retorno / puesto médico</span>
+      <span>Altitud en metros</span>
+    </figcaption>
+  )}
+</figure>

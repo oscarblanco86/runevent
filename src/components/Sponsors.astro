@@ -1,0 +1,34 @@
+---
+import { sponsors, sponsorTiers } from "../data/sponsors";
+import type { Sponsor } from "../data/types";
+const tiers = (Object.keys(sponsorTiers) as Sponsor["tier"][]).filter((t) => sponsors.some((s) => s.tier === t));
+---
+
+{
+  sponsors.length > 0 && (
+    <section aria-labelledby="sponsors-title" class="container-x py-16">
+      <h2 id="sponsors-title" class="mb-8 text-3xl sm:text-4xl">
+        Patrocinadores
+      </h2>
+      <div class="space-y-8">
+        {tiers.map((tier) => (
+          <div>
+            <h3 class="mb-4 text-sm font-semibold tracking-[0.14em] text-muted uppercase" style="font-stretch:100%">
+              {sponsorTiers[tier]}
+            </h3>
+            <ul class="flex flex-wrap items-center gap-x-10 gap-y-6">
+              {sponsors
+                .filter((s) => s.tier === tier)
+                .map((s) => {
+                  const img = (
+                    <img src={s.logo} alt={s.name} loading="lazy" decoding="async" height="48" class={tier === "oro" ? "h-12 w-auto" : "h-9 w-auto"} />
+                  );
+                  return <li>{s.url ? <a href={s.url} rel="noopener sponsored">{img}</a> : img}</li>;
+                })}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}

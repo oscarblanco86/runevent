@@ -1,0 +1,52 @@
+---
+// Cuenta regresiva. Sin JS muestra la fecha; con JS actualiza cada segundo.
+import { fmtDate } from "../lib/format";
+interface Props {
+  target: string;
+}
+const { target } = Astro.props;
+const units = [
+  ["d", "días"],
+  ["h", "horas"],
+  ["m", "min"],
+  ["s", "seg"],
+];
+---
+
+<div data-countdown={target} class="countdown">
+  <p class="sr-only" data-cd-sr>La carrera es el {fmtDate(target)}.</p>
+  <ol class="grid grid-cols-4 gap-2" aria-hidden="true">
+    {
+      units.map(([k, label]) => (
+        <li class="rounded-md bg-ink px-1 py-2 text-center text-paper">
+          <span data-cd={k} class="num block font-display text-3xl font-extrabold sm:text-4xl" style="font-stretch: 78%">
+            --
+          </span>
+          <span class="text-xs tracking-wider uppercase opacity-80">{label}</span>
+        </li>
+      ))
+    }
+  </ol>
+  <p data-cd-done hidden class="mt-2 font-semibold">¡Ya es día de carrera!</p>
+</div>
+
+<script>
+  for (const el of document.querySelectorAll<HTMLElement>("[data-countdown]")) {
+    const target = new Date(el.dataset.countdown!).getTime();
+    const get = (k: string) => el.querySelector<HTMLElement>(`[data-cd="${k}"]`)!;
+    const tick = () => {
+      const diff = Math.max(0, target - Date.now());
+      const s = Math.floor(diff / 1000);
+      get("d").textContent = String(Math.floor(s / 86400));
+      get("h").textContent = String(Math.floor((s % 86400) / 3600)).padStart(2, "0");
+      get("m").textContent = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+      get("s").textContent = String(s % 60).padStart(2, "0");
+      if (diff === 0) {
+        el.querySelector<HTMLElement>("[data-cd-done]")!.hidden = false;
+        return;
+      }
+      setTimeout(tick, 1000 - (Date.now() % 1000));
+    };
+    tick();
+  }
+</script>

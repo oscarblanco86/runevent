@@ -55,24 +55,26 @@
   }
 }
 
+/* Botones como utilidades (Tailwind 4 solo permite @apply de utilidades). */
+@utility btn {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-6 font-semibold transition-colors;
+}
+@utility btn-primary {
+  @apply btn bg-primary text-on-primary hover:bg-ink;
+}
+@utility btn-accent {
+  @apply btn bg-accent text-on-accent hover:bg-ink hover:text-paper;
+}
+@utility btn-ghost {
+  @apply btn border-2 border-current;
+}
+
 @layer components {
   .container-x {
     @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
   }
   .eyebrow {
     @apply text-sm font-semibold tracking-[0.14em] uppercase text-primary;
-  }
-  .btn {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-6 font-semibold transition-colors;
-  }
-  .btn-primary {
-    @apply btn bg-primary text-on-primary hover:bg-ink;
-  }
-  .btn-accent {
-    @apply btn bg-accent text-on-accent hover:bg-ink hover:text-paper;
-  }
-  .btn-ghost {
-    @apply btn border-2 border-current;
   }
   .num {
     font-variant-numeric: tabular-nums;

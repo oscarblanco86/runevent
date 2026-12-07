@@ -1,0 +1,149 @@
+---
+import Base from "../layouts/Base.astro";
+import Countdown from "../components/Countdown.astro";
+import ElevationProfile from "../components/ElevationProfile.astro";
+import FaqList from "../components/FaqList.astro";
+import Sponsors from "../components/Sponsors.astro";
+import { event } from "../data/event";
+import { categories } from "../data/categories";
+import { faq } from "../data/faq";
+import { loadRoute } from "../lib/gpx";
+import { fmtClock, fmtDate, fmtKm, fmtMoney, fmtTimeOfDay } from "../lib/format";
+import { sportsEventJsonLd } from "../lib/seo";
+
+const featured = categories.find((c) => c.featured) ?? categories[0];
+const route = loadRoute(featured);
+const totalLeft = categories.reduce((t, c) => t + Math.max(0, c.capacity - c.registered), 0);
+const date = fmtDate(event.startDate, { weekday: "long", day: "numeric", month: "long" });
+---
+
+<Base
+  title="Inicio"
+  description={`${event.name} ${event.edition}: ${categories.map((c) => c.id.toUpperCase()).join(", ")} el ${fmtDate(event.startDate, { dateStyle: "long" })} en ${event.venue.city}. Inscríbete, mira las rutas y calcula tu ritmo.`}
+  jsonLd={sportsEventJsonLd(Astro.site!)}
+>
+  <!-- Hero -->
+  <section class="relative overflow-hidden border-b border-line">
+    <div class="container-x grid gap-10 py-10 sm:py-16 lg:grid-cols-[1.25fr_1fr] lg:items-center">
+      <div>
+        <p class="eyebrow mb-4">
+          <time datetime={event.startDate}>{date}</time> · {event.venue.city}
+        </p>
+        <h1 class="text-5xl uppercase sm:text-7xl lg:text-8xl">
+          {event.name}
+          <span class="block text-primary">{event.edition}</span>
+        </h1>
+        <p class="mt-5 max-w-xl text-xl">{event.tagline}</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          {event.registration.open && <a href="/inscripcion/" class="btn-primary text-lg">Inscribirme</a>}
+          <a href="/rutas/" class="btn-ghost">Ver rutas</a>
+        </div>
+        <p class="mt-4 text-sm text-muted">
+          Inscripciones hasta el {fmtDate(event.registration.closesAt, { day: "numeric", month: "long" })} o hasta agotar cupos.
+        </p>
+      </div>
+
+      <!-- "Dorsal": fecha, cuenta regresiva y cupos -->
+      <div class="relative">
+        <img
+          src={event.hero.image}
+          alt={event.hero.alt}
+          width="1200"
+          height="900"
+          class="absolute inset-0 -z-10 hidden h-full w-full rounded-md object-cover opacity-70 lg:block"
+          fetchpriority="low"
+        />
+        <div class="rounded-lg border-2 border-ink bg-paper p-5 shadow-[6px_6px_0_var(--brand-ink)] sm:p-6 lg:m-8">
+          <div class="mb-4 flex items-center justify-between border-b-2 border-dashed border-line pb-3">
+            <span class="text-sm font-semibold tracking-[0.14em] uppercase">Salida</span>
+            <span class="num font-display text-2xl font-extrabold" style="font-stretch:78%">{fmtTimeOfDay(event.startDate)}</span>
+          </div>
+          <Countdown target={event.startDate} />
+          <dl class="mt-5 grid grid-cols-2 gap-4 text-sm">
+            <div>
+              <dt class="text-muted">Lugar</dt>
+              <dd class="font-semibold">{event.venue.name}</dd>
+            </div>
+            <div>
+              <dt class="text-muted">Cupos disponibles</dt>
+              <dd class="num font-semibold">{totalLeft} de {categories.reduce((t, c) => t + c.capacity, 0)}</dd>
+            </div>
+          </dl>
+        </div>
+        {event.hero.isPlaceholder && <p class="mt-2 hidden text-right text-xs text-muted lg:block">Fondo: imagen de muestra</p>}
+      </div>
+    </div>
+  </section>
+
+  <!-- Categorías: filas, no tarjetas idénticas -->
+  <section aria-labelledby="cat-title" class="container-x py-16">
+    <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <h2 id="cat-title" class="text-3xl sm:text-5xl">Elige tu distancia</h2>
+      <a href="/categorias/" class="font-semibold text-primary underline hover:no-underline">Precios y categorías por edad</a>
+    </div>
+    <ul class="divide-y-2 divide-ink border-y-2 border-ink">
+      {
+        categories.map((c) => {
+          const left = Math.max(0, c.capacity - c.registered);
+          const pct = Math.round((c.registered / c.capacity) * 100);
+          return (
+            <li class="grid grid-cols-[auto_1fr] items-center gap-x-5 gap-y-3 py-6 md:grid-cols-[9rem_1fr_auto_auto] md:gap-x-8">
+              <span class="row-span-2 font-display text-5xl font-extrabold text-primary md:row-span-1 md:text-6xl" style="font-stretch:72%">
+                {c.id.toUpperCase()}
+              </span>
+              <div>
+                <h3 class="text-xl" style="font-stretch:90%">{c.name}</h3>
+                <p class="text-muted">{c.summary}</p>
+              </div>
+              <dl class="flex gap-6 text-sm md:block md:space-y-1">
+                <div class="flex gap-1.5"><dt class="text-muted">Salida</dt><dd class="num font-semibold">{fmtClock(c.startTime)}</dd></div>
+                <div class="flex gap-1.5"><dt class="text-muted">Cupos</dt><dd class="num font-semibold">{left > 0 ? `${left} libres` : "Agotado"}</dd></div>
+                <div class="hidden md:block" aria-hidden="true">
+                  <span class="mt-1 block h-1.5 w-32 rounded bg-surface"><span class="block h-full rounded bg-accent" style={`width:${pct}%`} /></span>
+                </div>
+              </dl>
+              <div class="col-span-2 flex items-center justify-between gap-4 md:col-span-1 md:block md:text-right">
+                <p class="num font-display text-3xl font-extrabold" style="font-stretch:78%">{fmtMoney(c.price)}</p>
+                <a href={`/inscripcion/?categoria=${c.id}`} class="font-semibold text-primary underline hover:no-underline">
+                  Inscribirme<span class="sr-only"> en {c.name}</span>
+                </a>
+              </div>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+
+  <!-- Ruta destacada -->
+  <section aria-labelledby="route-title" class="bg-primary text-on-primary">
+    <div class="container-x grid gap-10 py-16 lg:grid-cols-[1fr_1.6fr] lg:items-center">
+      <div>
+        <p class="mb-3 text-sm font-semibold tracking-[0.14em] text-accent uppercase">Ruta destacada</p>
+        <h2 id="route-title" class="text-3xl sm:text-5xl">{featured.name}</h2>
+        <p class="mt-4 opacity-90">{featured.summary}</p>
+        <dl class="mt-6 grid grid-cols-3 gap-4 border-t border-on-primary/30 pt-5">
+          <div><dt class="text-sm opacity-80">Distancia</dt><dd class="num text-2xl font-bold">{fmtKm(featured.distanceKm)}</dd></div>
+          <div><dt class="text-sm opacity-80">Desnivel +</dt><dd class="num text-2xl font-bold">{route.gain} m</dd></div>
+          <div><dt class="text-sm opacity-80">Altitud máx.</dt><dd class="num text-2xl font-bold">{route.maxEle} m</dd></div>
+        </dl>
+        <a href={`/rutas/${featured.id}/`} class="btn-accent mt-8">Ver mapa y perfil</a>
+      </div>
+      <div class="rounded-md bg-paper p-4 text-ink sm:p-6">
+        <ElevationProfile route={route} distanceKm={featured.distanceKm} />
+      </div>
+    </div>
+  </section>
+
+  <Sponsors />
+
+  <section aria-labelledby="faq-title" class="border-t border-line bg-surface">
+    <div class="container-x grid gap-8 py-16 lg:grid-cols-[1fr_2fr]">
+      <div>
+        <h2 id="faq-title" class="text-3xl sm:text-5xl">Preguntas frecuentes</h2>
+        <a href="/informacion/#faq" class="mt-4 inline-block font-semibold text-primary underline hover:no-underline">Ver todas</a>
+      </div>
+      <FaqList items={faq.filter((f) => f.home)} />
+    </div>
+  </section>
+</Base>
