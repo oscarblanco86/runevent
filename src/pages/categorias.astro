@@ -28,7 +28,7 @@ import { sportsEventJsonLd } from "../lib/seo";
         return (
           <section id={c.id} aria-labelledby={`h-${c.id}`} class="grid gap-8 lg:grid-cols-[1fr_22rem]">
             <div>
-              <p class="font-display text-7xl font-extrabold text-primary sm:text-8xl" style="font-stretch:70%" aria-hidden="true">
+              <p class="font-display text-7xl font-extrabold text-primary sm:text-8xl" aria-hidden="true">
                 {c.id.toUpperCase()}
               </p>
               <h2 id={`h-${c.id}`} class="mt-1 text-3xl sm:text-4xl">{c.name}</h2>
@@ -45,7 +45,7 @@ import { sportsEventJsonLd } from "../lib/seo";
 
               <div class="mt-8 grid gap-8 sm:grid-cols-2">
                 <div>
-                  <h3 class="mb-3 text-xl" style="font-stretch:90%">Categorías por edad</h3>
+                  <h3 class="mb-3 text-xl">Categorías por edad</h3>
                   <table class="w-full text-left">
                     <caption class="sr-only">Categorías por edad de {c.name}, para rama femenina y masculina</caption>
                     <thead class="text-sm text-muted">
@@ -59,7 +59,7 @@ import { sportsEventJsonLd } from "../lib/seo";
                   </table>
                 </div>
                 <div>
-                  <h3 class="mb-3 text-xl" style="font-stretch:90%">Incluye</h3>
+                  <h3 class="mb-3 text-xl">Incluye</h3>
                   <ul class="space-y-2">
                     {c.includes.map((i) => (
                       <li class="flex gap-2"><span class="text-primary" aria-hidden="true">✓</span>{i}</li>
@@ -71,7 +71,7 @@ import { sportsEventJsonLd } from "../lib/seo";
 
             <aside class="self-start rounded-lg border-2 border-ink bg-paper p-6 shadow-[6px_6px_0_var(--brand-ink)]" aria-label={`Precio y cupo de ${c.name}`}>
               <p class="text-sm text-muted">Precio de inscripción</p>
-              <p class="num font-display text-5xl font-extrabold" style="font-stretch:78%">{fmtMoney(c.price)}</p>
+              <p class="num font-display text-5xl font-extrabold">{fmtMoney(c.price)}</p>
               <p class="mt-5 flex justify-between text-sm">
                 <span>Cupo</span>
                 <span class="num font-semibold">{c.registered} / {c.capacity}</span>

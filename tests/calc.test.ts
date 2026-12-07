@@ -130,5 +130,6 @@ describe("colores del evento (AA, texto normal ≥ 4.5)", () => {
     ["muted/paper", c.muted, c.paper],
     ["muted/surface", c.muted, c.surface],
     ["primary/paper", c.primary, c.paper],
+    ["accent/ink (franja comercial)", c.accent, c.ink],
   ])("%s", (_n, fg, bg) => expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(4.5));
 });

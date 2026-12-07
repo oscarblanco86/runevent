@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource/archivo-narrow/latin-700.css";
 
 /*
  * Los colores NO se escriben aquí: Base.astro los inyecta en :root desde
@@ -17,8 +17,11 @@
   --color-muted: var(--brand-muted);
   --color-line: color-mix(in oklab, var(--brand-ink) 14%, transparent);
 
-  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  /* Texto: fuentes del sistema (rápidas en móvil). Títulos: Archivo Narrow 700
+     estática (~20 KB). Una fuente variable con eje de anchura multiplicaba el
+     coste de layout en móviles de gama baja. */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Archivo Narrow", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -35,8 +38,7 @@
   h2,
   h3 {
     @apply font-display;
-    font-stretch: 78%;
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1.02;
     letter-spacing: -0.01em;
     text-wrap: balance;

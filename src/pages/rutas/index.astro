@@ -23,8 +23,8 @@ import { fmtKm } from "../../lib/format";
         const r = loadRoute(c);
         return (
           <a href={`/rutas/${c.id}/`} class="group block rounded-lg border-2 border-line p-5 transition-colors hover:border-ink">
-            <p class="font-display text-5xl font-extrabold text-primary" style="font-stretch:72%">{c.id.toUpperCase()}</p>
-            <h2 class="mt-1 text-xl" style="font-stretch:90%">{c.name}</h2>
+            <p class="font-display text-5xl font-extrabold text-primary">{c.id.toUpperCase()}</p>
+            <h2 class="mt-1 text-xl">{c.name}</h2>
             <div class="my-4">
               <ElevationProfile route={r} distanceKm={c.distanceKm} compact />
             </div>

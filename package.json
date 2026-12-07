@@ -19,7 +19,7 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
-    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource/archivo-narrow": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^5.18.2",
     "leaflet": "^1.9.4",

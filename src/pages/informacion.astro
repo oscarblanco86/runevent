@@ -37,7 +37,7 @@ const sections = [
           <div><dt class="text-sm text-muted">Cuándo</dt><dd class="font-semibold">{k.dates}</dd></div>
           <div><dt class="text-sm text-muted">Dónde</dt><dd class="font-semibold">{k.place}</dd><dd class="text-muted">{k.address}</dd></div>
         </dl>
-        <h3 class="mt-6 mb-2 text-xl" style="font-stretch:90%">Qué debes llevar</h3>
+        <h3 class="mt-6 mb-2 text-xl">Qué debes llevar</h3>
         <ul class="space-y-2">{k.requirements.map((r) => <li class="flex gap-2"><span class="text-primary" aria-hidden="true">✓</span>{r}</li>)}</ul>
         {k.note && <p class="mt-4 rounded-md bg-surface p-3 text-sm">{k.note}</p>}
       </div>
@@ -50,7 +50,7 @@ const sections = [
           schedule.map((s) => (
             <li class="relative pb-6 last:pb-0">
               <span class="absolute top-1.5 -left-[1.95rem] size-3.5 rounded-full border-2 border-ink bg-accent" aria-hidden="true" />
-              <p class="num font-display text-xl font-extrabold" style="font-stretch:78%">{fmtClock(s.time)}</p>
+              <p class="num font-display text-xl font-extrabold">{fmtClock(s.time)}</p>
               <p class="font-semibold">{s.title}</p>
               {s.detail && <p class="text-muted">{s.detail}</p>}
             </li>
