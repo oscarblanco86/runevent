@@ -1,0 +1,9 @@
+dist/
+.astro/
+node_modules/
+.netlify/
+.env
+.env.*
+!.env.example
+.DS_Store
+lighthouse/*.html

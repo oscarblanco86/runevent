@@ -1,0 +1,34 @@
+{
+  "name": "runevent",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plantilla open source para sitios de carreras de ruta y trail (Astro + Tailwind). Demo de CoderHN.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "test": "vitest run",
+    "astro": "astro",
+    "gen:results": "node scripts/generate-results.mjs",
+    "gen:og": "node scripts/generate-og.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^5.18.2",
+    "leaflet": "^1.9.4",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/leaflet": "^1.9.23",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
