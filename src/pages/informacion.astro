@@ -1,0 +1,85 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHeader from "../components/PageHeader.astro";
+import FaqList from "../components/FaqList.astro";
+import { event, whatsappLink } from "../data/event";
+import { schedule } from "../data/schedule";
+import { faq } from "../data/faq";
+import { fmtClock, fmtDate } from "../lib/format";
+
+const k = event.runnerInfo.kitPickup;
+const v = event.venue;
+const mapsUrl = `https://www.openstreetmap.org/?mlat=${v.lat}&mlon=${v.lng}#map=17/${v.lat}/${v.lng}`;
+const sections = [
+  ["kits", "Entrega de kits"],
+  ["programa", "Programa del día"],
+  ["llegar", "Cómo llegar y estacionamiento"],
+  ["faq", "Preguntas frecuentes"],
+  ["contacto", "Contacto"],
+];
+---
+
+<Base
+  title="Información del corredor"
+  description={`Entrega de kits, programa del día, estacionamiento, preguntas frecuentes y contacto de ${event.name} ${event.edition}.`}
+>
+  <PageHeader eyebrow={fmtDate(event.startDate, { dateStyle: "full" })} title="Información del corredor" lead="Todo lo que necesitas antes y durante el día de la carrera.">
+    <nav aria-label="En esta página" class="mt-6 flex flex-wrap gap-2">
+      {sections.map(([id, l]) => <a href={`#${id}`} class="rounded-full border-2 border-ink px-4 py-1.5 text-sm font-semibold hover:bg-ink hover:text-paper">{l}</a>)}
+    </nav>
+  </PageHeader>
+
+  <div class="container-x space-y-16 py-14">
+    <section id="kits" aria-labelledby="t-kits" class="grid scroll-mt-24 gap-6 lg:grid-cols-[1fr_2fr]">
+      <h2 id="t-kits" class="text-3xl sm:text-4xl">Entrega de kits</h2>
+      <div>
+        <dl class="grid gap-4 sm:grid-cols-2">
+          <div><dt class="text-sm text-muted">Cuándo</dt><dd class="font-semibold">{k.dates}</dd></div>
+          <div><dt class="text-sm text-muted">Dónde</dt><dd class="font-semibold">{k.place}</dd><dd class="text-muted">{k.address}</dd></div>
+        </dl>
+        <h3 class="mt-6 mb-2 text-xl" style="font-stretch:90%">Qué debes llevar</h3>
+        <ul class="space-y-2">{k.requirements.map((r) => <li class="flex gap-2"><span class="text-primary" aria-hidden="true">✓</span>{r}</li>)}</ul>
+        {k.note && <p class="mt-4 rounded-md bg-surface p-3 text-sm">{k.note}</p>}
+      </div>
+    </section>
+
+    <section id="programa" aria-labelledby="t-prog" class="grid scroll-mt-24 gap-6 lg:grid-cols-[1fr_2fr]">
+      <h2 id="t-prog" class="text-3xl sm:text-4xl">Programa del día</h2>
+      <ol class="relative border-l-2 border-ink pl-6">
+        {
+          schedule.map((s) => (
+            <li class="relative pb-6 last:pb-0">
+              <span class="absolute top-1.5 -left-[1.95rem] size-3.5 rounded-full border-2 border-ink bg-accent" aria-hidden="true" />
+              <p class="num font-display text-xl font-extrabold" style="font-stretch:78%">{fmtClock(s.time)}</p>
+              <p class="font-semibold">{s.title}</p>
+              {s.detail && <p class="text-muted">{s.detail}</p>}
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section id="llegar" aria-labelledby="t-llegar" class="grid scroll-mt-24 gap-6 lg:grid-cols-[1fr_2fr]">
+      <h2 id="t-llegar" class="text-3xl sm:text-4xl">Cómo llegar y estacionamiento</h2>
+      <div>
+        <p class="font-semibold">{v.name}</p>
+        <p class="text-muted">{v.address}, {v.city}, {v.region}</p>
+        <a href={mapsUrl} class="mt-2 inline-block font-semibold text-primary underline hover:no-underline" rel="noopener" target="_blank">Ver en el mapa</a>
+        <ul class="mt-5 space-y-2">{event.runnerInfo.parking.map((p) => <li class="flex gap-2"><span class="text-primary" aria-hidden="true">●</span>{p}</li>)}</ul>
+      </div>
+    </section>
+
+    <section id="faq" aria-labelledby="t-faq" class="grid scroll-mt-24 gap-6 lg:grid-cols-[1fr_2fr]">
+      <h2 id="t-faq" class="text-3xl sm:text-4xl">Preguntas frecuentes</h2>
+      <FaqList items={faq} />
+    </section>
+
+    <section id="contacto" aria-labelledby="t-contacto" class="grid scroll-mt-24 gap-6 lg:grid-cols-[1fr_2fr]">
+      <h2 id="t-contacto" class="text-3xl sm:text-4xl">Contacto</h2>
+      <div class="flex flex-wrap gap-3">
+        <a class="btn-primary" href={whatsappLink(event.contact.whatsapp, `Hola, tengo una consulta sobre ${event.name} ${event.edition}.`)} target="_blank" rel="noopener">WhatsApp {event.contact.phoneDisplay}</a>
+        <a class="btn-ghost" href={`mailto:${event.contact.email}`}>{event.contact.email}</a>
+      </div>
+    </section>
+  </div>
+</Base>

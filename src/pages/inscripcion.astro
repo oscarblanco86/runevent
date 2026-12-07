@@ -1,0 +1,455 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHeader from "../components/PageHeader.astro";
+import { event } from "../data/event";
+import { site } from "../data/site";
+import { categories } from "../data/categories";
+import { fmtDate, fmtMoney } from "../lib/format";
+
+const reg = event.registration;
+// Datos que necesita el script del navegador (sin textos escritos en el script).
+const config = {
+  raceDate: event.startDate,
+  eventName: `${event.name} ${event.edition}`,
+  whatsapp: event.contact.whatsapp,
+  currencySymbol: reg.currencySymbol,
+  categories: categories.map((c) => ({
+    id: c.id,
+    name: c.name,
+    price: c.price,
+    minAge: c.minAge,
+    left: Math.max(0, c.capacity - c.registered),
+    ageGroups: c.ageGroups,
+  })),
+};
+const open = reg.open && new Date(reg.closesAt) > new Date();
+---
+
+<Base
+  title="Inscripción"
+  description={`Inscríbete en ${event.name} ${event.edition}. Elige tu distancia, completa tus datos y recibe las instrucciones de pago.`}
+>
+  <PageHeader
+    eyebrow={`Cierre: ${fmtDate(reg.closesAt, { day: "numeric", month: "long", year: "numeric" })}`}
+    title="Inscripción"
+    lead="Completa el formulario. Al enviarlo verás las instrucciones de pago y un botón para enviarnos tu resumen por WhatsApp."
+  >
+    {
+      site.demo.enabled && (
+        <p class="mt-5 rounded-md border-2 border-ink bg-paper p-3 text-sm font-semibold" role="note">
+          Demo: este formulario no guarda ni envía tus datos a ningún servidor. Puedes probarlo con datos inventados.
+        </p>
+      )
+    }
+  </PageHeader>
+
+  {
+    !open ? (
+      <div class="container-x py-16">
+        <p class="text-xl font-semibold">Las inscripciones están cerradas.</p>
+        <p class="mt-2 text-muted">Escríbenos si tienes dudas sobre tu inscripción.</p>
+      </div>
+    ) : (
+      <div class="container-x py-12">
+        <div id="error-summary" tabindex="-1" hidden class="mb-8 rounded-md border-2 p-4" style="border-color:#b42318" role="alert">
+          <p class="font-bold" style="color:#b42318">Revisa estos campos:</p>
+          <ul class="mt-2 list-disc pl-6" />
+        </div>
+
+        <form id="reg" novalidate class="grid gap-10 lg:grid-cols-[1fr_20rem]" data-config={JSON.stringify(config)}>
+          <div class="space-y-10">
+            <fieldset class="space-y-5">
+              <legend class="mb-2 font-display text-2xl font-extrabold" style="font-stretch:80%">1. Distancia</legend>
+              <div class="grid gap-3 sm:grid-cols-3">
+                {categories.map((c, i) => {
+                  const left = Math.max(0, c.capacity - c.registered);
+                  return (
+                    <label class="relative flex cursor-pointer flex-col rounded-lg border-2 border-line p-4 has-checked:border-primary has-checked:bg-surface has-disabled:cursor-not-allowed has-disabled:opacity-60">
+                      <input type="radio" name="categoria" value={c.id} required disabled={left === 0} checked={i === 0 && left > 0} class="absolute top-4 right-4 size-5 accent-[var(--brand-primary)]" />
+                      <span class="font-display text-3xl font-extrabold" style="font-stretch:72%">{c.id.toUpperCase()}</span>
+                      <span class="font-semibold">{fmtMoney(c.price)}</span>
+                      <span class="text-sm text-muted">Desde {c.minAge} años · {left > 0 ? `${left} cupos` : "Agotado"}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+
+            <fieldset class="grid gap-5 sm:grid-cols-2">
+              <legend class="mb-2 font-display text-2xl font-extrabold" style="font-stretch:80%">2. Tus datos</legend>
+              <div>
+                <label class="label" for="nombres">Nombres</label>
+                <input class="field" id="nombres" name="nombres" required autocomplete="given-name" maxlength="60" />
+              </div>
+              <div>
+                <label class="label" for="apellidos">Apellidos</label>
+                <input class="field" id="apellidos" name="apellidos" required autocomplete="family-name" maxlength="60" />
+              </div>
+              <div>
+                <label class="label" for="tipo_doc">Tipo de documento</label>
+                <select class="field" id="tipo_doc" name="tipo_doc">
+                  <option value="dni">DNI (Honduras)</option>
+                  <option value="pasaporte">Pasaporte</option>
+                </select>
+              </div>
+              <div>
+                <label class="label" for="documento">Número de documento</label>
+                <input class="field num" id="documento" name="documento" required autocomplete="off" inputmode="numeric" aria-describedby="documento-h" maxlength="20" />
+                <p class="hint" id="documento-h">DNI: 13 dígitos, con o sin guiones (0801-1990-12345).</p>
+              </div>
+              <div>
+                <label class="label" for="nacimiento">Fecha de nacimiento</label>
+                <input class="field num" id="nacimiento" name="nacimiento" type="date" required autocomplete="bday" aria-describedby="nacimiento-h" />
+                <p class="hint" id="nacimiento-h" data-age-hint>Tu categoría se calcula con tu edad el día de la carrera.</p>
+              </div>
+              <fieldset>
+                <legend class="label">Rama</legend>
+                <div class="flex gap-6">
+                  <label class="flex min-h-12 items-center gap-2"><input type="radio" name="rama" value="F" required class="size-5 accent-[var(--brand-primary)]" /> Femenina</label>
+                  <label class="flex min-h-12 items-center gap-2"><input type="radio" name="rama" value="M" class="size-5 accent-[var(--brand-primary)]" /> Masculina</label>
+                </div>
+              </fieldset>
+              <div>
+                <label class="label" for="talla">Talla de camiseta</label>
+                <select class="field" id="talla" name="talla" required>
+                  <option value="">Elige una talla</option>
+                  {reg.shirtSizes.map((s) => <option value={s}>{s}</option>)}
+                </select>
+              </div>
+              <div>
+                <label class="label" for="club">Club o equipo <span class="font-normal text-muted">(opcional)</span></label>
+                <input class="field" id="club" name="club" autocomplete="organization" maxlength="60" />
+              </div>
+              <div>
+                <label class="label" for="email">Correo electrónico</label>
+                <input class="field" id="email" name="email" type="email" required autocomplete="email" maxlength="100" />
+              </div>
+              <div>
+                <label class="label" for="telefono">Teléfono / WhatsApp</label>
+                <input class="field num" id="telefono" name="telefono" type="tel" required autocomplete="tel" aria-describedby="telefono-h" maxlength="20" />
+                <p class="hint" id="telefono-h">8 dígitos, o con código de país (+504…).</p>
+              </div>
+            </fieldset>
+
+            <fieldset class="grid gap-5 sm:grid-cols-2">
+              <legend class="mb-2 font-display text-2xl font-extrabold" style="font-stretch:80%">3. Contacto de emergencia</legend>
+              <div>
+                <label class="label" for="emergencia_nombre">Nombre completo</label>
+                <input class="field" id="emergencia_nombre" name="emergencia_nombre" required autocomplete="off" maxlength="80" />
+              </div>
+              <div>
+                <label class="label" for="emergencia_tel">Teléfono</label>
+                <input class="field num" id="emergencia_tel" name="emergencia_tel" type="tel" required autocomplete="off" maxlength="20" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="label" for="salud">Alergias o condiciones médicas <span class="font-normal text-muted">(opcional)</span></label>
+                <textarea class="field min-h-24" id="salud" name="salud" maxlength="300" aria-describedby="salud-h"></textarea>
+                <p class="hint" id="salud-h">Solo lo que el equipo médico deba saber en caso de emergencia. No se incluye en el mensaje de WhatsApp.</p>
+              </div>
+            </fieldset>
+
+            <fieldset class="space-y-4">
+              <legend class="mb-2 font-display text-2xl font-extrabold" style="font-stretch:80%">4. Aceptación</legend>
+              <details class="rounded-md bg-surface p-4">
+                <summary class="cursor-pointer font-semibold">Leer la exoneración de responsabilidad</summary>
+                <p class="mt-3 text-sm text-muted">
+                  Texto de ejemplo (demo). Declaro que estoy en condiciones físicas y de salud adecuadas para participar, que conozco los riesgos propios de una carrera
+                  de ruta y montaña, y que libero a la organización, patrocinadores y voluntarios de responsabilidad por lesiones o pérdidas que no se deban a su
+                  negligencia. Autorizo la atención médica de emergencia y el uso de fotografías y videos del evento en los que aparezca.
+                </p>
+              </details>
+              <label class="flex items-start gap-3">
+                <input type="checkbox" name="reglamento" required class="mt-1 size-5 shrink-0 accent-[var(--brand-primary)]" />
+                <span>He leído y acepto el <a class="font-semibold text-primary underline" href="/reglamento/" target="_blank">reglamento</a> de la carrera.</span>
+              </label>
+              <label class="flex items-start gap-3">
+                <input type="checkbox" name="exoneracion" required class="mt-1 size-5 shrink-0 accent-[var(--brand-primary)]" />
+                <span>Acepto la exoneración de responsabilidad.</span>
+              </label>
+              <label class="flex items-start gap-3">
+                <input type="checkbox" name="privacidad" required class="mt-1 size-5 shrink-0 accent-[var(--brand-primary)]" />
+                <span>Acepto la <a class="font-semibold text-primary underline" href="/privacidad/" target="_blank">política de privacidad</a>.</span>
+              </label>
+            </fieldset>
+          </div>
+
+          <aside class="lg:sticky lg:top-24 lg:self-start">
+            <div class="rounded-lg border-2 border-ink p-5 shadow-[6px_6px_0_var(--brand-ink)]">
+              <p class="text-sm text-muted">Total a pagar</p>
+              <p class="num font-display text-5xl font-extrabold" style="font-stretch:78%" data-total>—</p>
+              <p class="mt-1 text-sm" data-cat-name></p>
+              <p class="mt-1 text-sm text-muted" data-age-group></p>
+              <button type="submit" class="btn-primary mt-5 w-full text-lg">Enviar inscripción</button>
+              <p class="mt-3 text-xs text-muted">Tu cupo se confirma cuando recibamos el comprobante de pago.</p>
+            </div>
+          </aside>
+        </form>
+
+        <!-- Confirmación (se rellena con JS) -->
+        <section id="done" hidden tabindex="-1" aria-labelledby="done-title" class="mx-auto max-w-3xl">
+          <p class="eyebrow mb-2">Paso final</p>
+          <h2 id="done-title" class="text-4xl sm:text-5xl">¡Casi listo, <span data-f="nombres" />!</h2>
+          <p class="mt-3 text-lg">
+            Tu inscripción en <strong data-f="cat" /> está pendiente de pago. Tienes {reg.payment.deadlineHours} horas para pagar <strong data-f="total" />; si no, el cupo se libera.
+          </p>
+          {site.demo.enabled && <p class="mt-3 rounded-md bg-surface p-3 text-sm font-semibold">Demo: no se guardó ningún dato. Esta pantalla muestra lo que vería un corredor real.</p>}
+
+          <h3 class="mt-10 mb-4 text-2xl">Cómo pagar</h3>
+          <div class="grid gap-4 sm:grid-cols-2">
+            {reg.payment.methods.map((m) => (
+              <div class="rounded-lg border-2 border-line p-5">
+                <p class="eyebrow mb-2">{m.type === "transferencia" ? "Transferencia" : "Depósito"}</p>
+                <dl class="space-y-1 text-sm">
+                  <div><dt class="inline text-muted">Banco: </dt><dd class="inline font-semibold">{m.bank}</dd></div>
+                  <div><dt class="inline text-muted">A nombre de: </dt><dd class="inline font-semibold">{m.accountName}</dd></div>
+                  <div><dt class="inline text-muted">Cuenta: </dt><dd class="num inline font-semibold">{m.accountNumber}</dd></div>
+                  <div><dt class="inline text-muted">Tipo: </dt><dd class="inline">{m.accountType}</dd></div>
+                </dl>
+              </div>
+            ))}
+          </div>
+          <ol class="mt-6 list-decimal space-y-2 pl-6">
+            {reg.payment.instructions.map((i) => <li>{i}</li>)}
+          </ol>
+
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a data-wa class="btn-accent text-lg" href="#" target="_blank" rel="noopener">Enviar resumen por WhatsApp</a>
+            <button type="button" data-edit class="btn-ghost">Corregir mis datos</button>
+          </div>
+
+          <h3 class="mt-10 mb-3 text-2xl">Resumen</h3>
+          <dl class="divide-y divide-line border-y border-line" data-summary />
+        </section>
+      </div>
+    )
+  }
+</Base>
+
+<script>
+  import { ageOn } from "../lib/calc";
+
+  type Cfg = {
+    raceDate: string;
+    eventName: string;
+    whatsapp: string;
+    currencySymbol: string;
+    categories: { id: string; name: string; price: number; minAge: number; left: number; ageGroups: { id: string; label: string; min: number; max?: number }[] }[];
+  };
+
+  const form = document.getElementById("reg") as HTMLFormElement | null;
+  if (form) init(form);
+
+  function init(form: HTMLFormElement) {
+    const cfg = JSON.parse(form.dataset.config!) as Cfg;
+    const summaryBox = document.getElementById("error-summary")!;
+    const done = document.getElementById("done")!;
+    const money = (n: number) => `${cfg.currencySymbol} ${n.toLocaleString("es-HN")}`;
+    const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | RadioNodeList | null;
+    const val = (name: string) => {
+      const f = field(name);
+      return f ? String((f as HTMLInputElement).value ?? "").trim() : "";
+    };
+
+    // Preselección por URL: /inscripcion/?categoria=21k
+    const pre = new URLSearchParams(location.search).get("categoria");
+    if (pre) {
+      const r = form.querySelector<HTMLInputElement>(`input[name="categoria"][value="${CSS.escape(pre)}"]:not(:disabled)`);
+      if (r) r.checked = true;
+    }
+
+    const cat = () => cfg.categories.find((c) => c.id === val("categoria"));
+    const age = () => (val("nacimiento") ? ageOn(val("nacimiento"), cfg.raceDate) : NaN);
+    const group = () => {
+      const c = cat();
+      const a = age();
+      return c && !Number.isNaN(a) ? c.ageGroups.find((g) => a >= g.min && (g.max === undefined || a <= g.max)) : undefined;
+    };
+
+    function updateAside() {
+      const c = cat();
+      form.querySelector("[data-total]")!.textContent = c ? money(c.price) : "—";
+      form.querySelector("[data-cat-name]")!.textContent = c ? c.name : "";
+      const g = group();
+      const rama = val("rama");
+      form.querySelector("[data-age-group]")!.textContent = g ? `Categoría: ${g.label}${rama ? ` · ${rama === "F" ? "Femenina" : "Masculina"}` : ""}` : "";
+    }
+
+    const rules: [string, () => string | null][] = [
+      ["categoria", () => (cat() ? null : "Elige una distancia.")],
+      ["nombres", () => (val("nombres").length >= 2 ? null : "Escribe tus nombres.")],
+      ["apellidos", () => (val("apellidos").length >= 2 ? null : "Escribe tus apellidos.")],
+      [
+        "documento",
+        () => {
+          const d = val("documento");
+          if (!d) return "Escribe tu número de documento.";
+          if (val("tipo_doc") === "dni") return /^\d{4}-?\d{4}-?\d{5}$/.test(d) ? null : "El DNI debe tener 13 dígitos (por ejemplo 0801-1990-12345).";
+          return /^[A-Za-z0-9]{6,12}$/.test(d) ? null : "El pasaporte debe tener de 6 a 12 letras o números.";
+        },
+      ],
+      [
+        "nacimiento",
+        () => {
+          const a = age();
+          if (Number.isNaN(a)) return "Escribe tu fecha de nacimiento.";
+          if (a > 99 || a < 5) return "Revisa tu fecha de nacimiento.";
+          const c = cat();
+          if (c && a < c.minAge) return `La ${c.name} es desde ${c.minAge} años; el día de la carrera tendrás ${a}.`;
+          return null;
+        },
+      ],
+      ["rama", () => (val("rama") ? null : "Elige tu rama.")],
+      ["talla", () => (val("talla") ? null : "Elige tu talla de camiseta.")],
+      ["email", () => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val("email")) ? null : "Escribe un correo válido (nombre@dominio.com).")],
+      ["telefono", () => (/^(\+?\d{3}\s?)?\d{4}-?\s?\d{4}$/.test(val("telefono")) ? null : "Escribe un teléfono de 8 dígitos (o con +504).")],
+      ["emergencia_nombre", () => (val("emergencia_nombre").length >= 3 ? null : "Escribe el nombre de tu contacto de emergencia.")],
+      [
+        "emergencia_tel",
+        () => {
+          if (!/^(\+?\d{3}\s?)?\d{4}-?\s?\d{4}$/.test(val("emergencia_tel"))) return "Escribe el teléfono de tu contacto de emergencia.";
+          return val("emergencia_tel").replace(/\D/g, "").slice(-8) === val("telefono").replace(/\D/g, "").slice(-8) ? "Usa un número distinto al tuyo." : null;
+        },
+      ],
+      ["reglamento", () => ((field("reglamento") as HTMLInputElement).checked ? null : "Debes aceptar el reglamento.")],
+      ["exoneracion", () => ((field("exoneracion") as HTMLInputElement).checked ? null : "Debes aceptar la exoneración.")],
+      ["privacidad", () => ((field("privacidad") as HTMLInputElement).checked ? null : "Debes aceptar la política de privacidad.")],
+    ];
+
+    // Primer control de un campo (para radios, el primero del grupo).
+    const control = (name: string) => form.querySelector<HTMLElement>(`[name="${name}"]`)!;
+
+    function setError(name: string, msg: string | null) {
+      const el = control(name);
+      const id = `err-${name}`;
+      let p = document.getElementById(id);
+      const group = form.querySelectorAll<HTMLElement>(`[name="${name}"]`);
+      if (msg) {
+        if (!p) {
+          p = document.createElement("p");
+          p.id = id;
+          p.className = "error";
+          // Radios: después del grupo; casillas: después de su etiqueta; resto: después de la ayuda o del campo.
+          const input = el as HTMLInputElement;
+          const anchor =
+            input.type === "radio"
+              ? input.closest("label")!.parentElement!
+              : input.type === "checkbox"
+                ? input.closest("label")!
+                : (input.parentElement!.querySelector(".hint") ?? input);
+          anchor.after(p);
+        }
+        p.textContent = msg;
+        group.forEach((g) => {
+          g.setAttribute("aria-invalid", "true");
+          const desc = (g.getAttribute("aria-describedby") ?? "").split(" ").filter((x) => x && x !== id);
+          g.setAttribute("aria-describedby", [...desc, id].join(" "));
+        });
+      } else {
+        p?.remove();
+        group.forEach((g) => {
+          g.removeAttribute("aria-invalid");
+          const desc = (g.getAttribute("aria-describedby") ?? "").split(" ").filter((x) => x && x !== id);
+          desc.length ? g.setAttribute("aria-describedby", desc.join(" ")) : g.removeAttribute("aria-describedby");
+        });
+      }
+    }
+
+    const validate = (name: string) => {
+      const rule = rules.find(([n]) => n === name);
+      if (!rule) return null;
+      const msg = rule[1]();
+      setError(name, msg);
+      return msg;
+    };
+
+    const touched = new Set<string>();
+    form.addEventListener("change", (e) => {
+      const name = (e.target as HTMLInputElement).name;
+      touched.add(name);
+      updateAside();
+      validate(name);
+      if (name === "categoria" && touched.has("nacimiento")) validate("nacimiento");
+      if (name === "tipo_doc" && touched.has("documento")) validate("documento");
+    });
+    form.addEventListener("input", (e) => {
+      const name = (e.target as HTMLInputElement).name;
+      if (touched.has(name)) validate(name);
+    });
+    updateAside();
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const errors = rules.map(([n]) => [n, validate(n)] as const).filter(([, m]) => m);
+      const list = summaryBox.querySelector("ul")!;
+      list.innerHTML = "";
+      rules.forEach(([n]) => touched.add(n));
+      if (errors.length) {
+        for (const [n, m] of errors) {
+          const li = document.createElement("li");
+          const a = document.createElement("a");
+          a.href = `#${control(n).id || n}`;
+          a.textContent = m!;
+          a.className = "underline";
+          a.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            control(n).focus();
+          });
+          li.append(a);
+          list.append(li);
+        }
+        summaryBox.hidden = false;
+        summaryBox.focus();
+        return;
+      }
+      summaryBox.hidden = true;
+      showConfirmation();
+    });
+
+    function showConfirmation() {
+      const c = cat()!;
+      const g = group();
+      const rama = val("rama") === "F" ? "Femenina" : "Masculina";
+      const rows: [string, string][] = [
+        ["Nombre", `${val("nombres")} ${val("apellidos")}`],
+        ["Documento", `${val("tipo_doc").toUpperCase()} ${val("documento")}`],
+        ["Distancia", c.name],
+        ["Categoría", `${g?.label ?? "—"} · ${rama}`],
+        ["Talla", val("talla")],
+        ["Correo", val("email")],
+        ["Teléfono", val("telefono")],
+        ["Emergencia", `${val("emergencia_nombre")} (${val("emergencia_tel")})`],
+        ["Total", money(c.price)],
+      ];
+      if (val("club")) rows.splice(4, 0, ["Club", val("club")]);
+      done.querySelector('[data-f="nombres"]')!.textContent = val("nombres").split(" ")[0];
+      done.querySelector('[data-f="cat"]')!.textContent = c.name;
+      done.querySelector('[data-f="total"]')!.textContent = money(c.price);
+      const dl = done.querySelector("[data-summary]")!;
+      dl.innerHTML = "";
+      for (const [k, v] of rows) {
+        const div = document.createElement("div");
+        div.className = "grid grid-cols-[8rem_1fr] gap-3 py-2";
+        const dt = document.createElement("dt");
+        dt.className = "text-muted";
+        dt.textContent = k;
+        const dd = document.createElement("dd");
+        dd.className = "font-semibold";
+        dd.textContent = v;
+        div.append(dt, dd);
+        dl.append(div);
+      }
+      const msg = [`Hola, me inscribí en ${cfg.eventName}.`, "", ...rows.map(([k, v]) => `${k}: ${v}`), "", "Adjunto mi comprobante de pago."].join("\n");
+      done.querySelector<HTMLAnchorElement>("[data-wa]")!.href = `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(msg)}`;
+      form.hidden = true;
+      done.hidden = false;
+      done.focus();
+      done.scrollIntoView({ block: "start" });
+    }
+
+    done.querySelector("[data-edit]")!.addEventListener("click", () => {
+      done.hidden = true;
+      form.hidden = false;
+      control("nombres").focus();
+    });
+  }
+</script>

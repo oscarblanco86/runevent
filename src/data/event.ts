@@ -96,6 +96,7 @@ export const event: EventConfig = {
         "Comprobante de pago o mensaje de confirmación.",
         "Si retiras el kit de otra persona: copia de su documento y carta de autorización firmada.",
       ],
+      note: "No se entregan kits el día de la carrera.",
     },
     parking: [
       "Estacionamiento gratuito en el campo de fútbol municipal, a 400 m de la salida.",

@@ -74,7 +74,7 @@ export interface EventConfig {
   };
   /** Información práctica para el corredor. */
   runnerInfo: {
-    kitPickup: { dates: string; place: string; address: string; requirements: string[] };
+    kitPickup: { dates: string; place: string; address: string; requirements: string[]; note?: string };
     parking: string[];
   };
 }

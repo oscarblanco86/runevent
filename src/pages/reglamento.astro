@@ -1,0 +1,49 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHeader from "../components/PageHeader.astro";
+import { event } from "../data/event";
+import { categories } from "../data/categories";
+import { fmtDate, fmtDuration } from "../lib/format";
+---
+
+<Base title="Reglamento" description={`Reglamento de ${event.name} ${event.edition}: participación, categorías, tiempos límite, premiación y conducta.`}>
+  <PageHeader eyebrow="Documento" title="Reglamento">
+    <p class="mt-5 inline-block rounded-md border-2 border-ink bg-accent px-4 py-2 font-semibold text-on-accent" role="note">
+      Texto de ejemplo para la demo. No es un reglamento real ni tiene validez legal.
+    </p>
+  </PageHeader>
+
+  <article class="container-x prose-run py-12">
+    <h2>1. Organización</h2>
+    <p>
+      {event.name} {event.edition} es organizada por {event.organizer.name} y se realizará el {fmtDate(event.startDate)} en {event.venue.city}, {event.venue.region}, con salida y meta en {event.venue.name}.
+    </p>
+
+    <h2>2. Participación</h2>
+    <ul>
+      {categories.map((c) => <li>{c.name}: edad mínima de {c.minAge} años cumplidos el día de la carrera. Los menores de 18 años necesitan autorización firmada por madre, padre o tutor.</li>)}
+      <li>La inscripción es personal. Solo se puede transferir por escrito hasta 10 días antes del evento.</li>
+      <li>Correr sin dorsal o con el dorsal de otra persona implica la descalificación.</li>
+    </ul>
+
+    <h2>3. Categorías y premiación</h2>
+    <p>Se premia a los tres primeros lugares generales por rama en cada distancia y a los tres primeros de cada categoría por edad. Los premios no son acumulables.</p>
+    <ul>{categories.map((c) => <li>{c.name}: {c.ageGroups.map((g) => g.label).join(", ")}.</li>)}</ul>
+
+    <h2>4. Tiempos límite</h2>
+    <ul>{categories.map((c) => <li>{c.name}: {fmtDuration(c.cutoffMinutes)}. Pasado ese tiempo, el corredor debe subir al vehículo de cierre o continuar bajo su responsabilidad por la acera.</li>)}</ul>
+
+    <h2>5. Cronometraje</h2>
+    <p>Se usa chip en el dorsal. El tiempo oficial es el tiempo de pistola para los premios generales y el tiempo neto para las demás clasificaciones.</p>
+
+    <h2>6. Seguridad y conducta</h2>
+    <ul>
+      <li>Es obligatorio seguir las indicaciones de jueces, voluntarios y autoridades de tránsito.</li>
+      <li>No se permiten acompañantes en bicicleta ni auriculares con aislamiento total del sonido.</li>
+      <li>Tirar basura fuera de las zonas de hidratación puede implicar descalificación.</li>
+    </ul>
+
+    <h2>7. Reclamos</h2>
+    <p>Los reclamos sobre resultados se reciben por escrito hasta 30 minutos después de publicados los resultados provisionales.</p>
+  </article>
+</Base>

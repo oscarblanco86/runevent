@@ -1,0 +1,48 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHeader from "../components/PageHeader.astro";
+import { event } from "../data/event";
+import { site } from "../data/site";
+---
+
+<Base title="Política de privacidad" description={`Cómo trata ${event.organizer.name} los datos de las personas inscritas en ${event.name}.`}>
+  <PageHeader eyebrow="Documento" title="Política de privacidad">
+    <p class="mt-5 inline-block rounded-md border-2 border-ink bg-accent px-4 py-2 font-semibold text-on-accent" role="note">
+      Texto de ejemplo para la demo. Una instancia real necesita una política revisada por el organizador.
+    </p>
+  </PageHeader>
+
+  <article class="container-x prose-run py-12">
+    {
+      site.demo.enabled && (
+        <>
+          <h2>En esta demo</h2>
+          <p>
+            Este sitio es una demostración. El formulario de inscripción se valida en tu navegador y <strong>no envía ni guarda tus datos en ningún servidor</strong>.
+            Si pulsas «Enviar resumen por WhatsApp», el mensaje sale desde tu teléfono y tú decides si lo envías. El sitio no usa cookies ni analítica.
+          </p>
+          <p>El mapa de rutas descarga mosaicos de OpenStreetMap, que recibe tu dirección IP según su propia política de privacidad.</p>
+        </>
+      )
+    }
+
+    <h2>Responsable</h2>
+    <p>{event.organizer.name}. Contacto: {event.contact.email}.</p>
+
+    <h2>Datos que recogemos</h2>
+    <p>Nombre, documento de identidad, fecha de nacimiento, rama, talla de camiseta, correo, teléfono, contacto de emergencia y, si los compartes, datos de salud relevantes para una emergencia.</p>
+
+    <h2>Para qué los usamos</h2>
+    <ul>
+      <li>Gestionar tu inscripción, el pago y la entrega del kit.</li>
+      <li>Calcular tu categoría y publicar los resultados (nombre, dorsal, categoría y tiempo).</li>
+      <li>Atenderte en caso de emergencia durante el evento.</li>
+    </ul>
+
+    <h2>Cuánto tiempo los conservamos</h2>
+    <p>Los datos de inscripción se eliminan 12 meses después del evento. Los resultados se publican de forma indefinida como registro histórico.</p>
+
+    <h2>Tus derechos</h2>
+    <p>Puedes pedir acceso, corrección o eliminación de tus datos escribiendo a {event.contact.email}.</p>
+  </article>
+</Base>

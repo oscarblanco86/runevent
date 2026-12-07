@@ -1,0 +1,69 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHeader from "../components/PageHeader.astro";
+import { site } from "../data/site";
+import { whatsappLink } from "../data/event";
+
+const s = site.sales;
+const includes = [
+  ["Inicio con cuenta regresiva", "Fecha, lugar, cupos y llamado a inscribirse desde el primer vistazo."],
+  ["Categorías y precios", "Distancias, cupos, edades mínimas y categorías por edad y rama."],
+  ["Rutas con mapa", "Mapa interactivo, perfil de elevación, desnivel, hidratación y descarga del GPX."],
+  ["Inscripción", "Formulario validado, instrucciones de pago y resumen listo para WhatsApp."],
+  ["Resultados", "Búsqueda por nombre o dorsal, filtros por distancia, rama y categoría."],
+  ["Calculadoras", "Ritmo, predictor de Riegel, parciales, zonas de FC (Karvonen) y VDOT."],
+  ["Información del corredor", "Kits, programa del día, estacionamiento, preguntas frecuentes y contacto."],
+  ["SEO listo", "Datos estructurados de evento, Open Graph, sitemap y páginas rápidas en móvil."],
+];
+const steps = [
+  ["Día 1", "Nos envías los datos del evento, logo, colores y GPX de las rutas."],
+  ["Días 2–4", "Configuramos tu sitio y lo revisas en una dirección de prueba."],
+  ["Día 5", "Ajustes finales y publicación en tu dominio."],
+];
+---
+
+<Base title="Cómo funciona la plantilla" description={`Qué incluye la plantilla ${site.demo.templateName} de ${s.agency} para carreras, qué se personaliza y en cuánto tiempo está lista.`}>
+  <PageHeader
+    eyebrow={`Plantilla ${site.demo.templateName}`}
+    title="Una web para tu carrera, lista en días"
+    lead="Este sitio es una demo con un evento ficticio. Cambiando solo los datos —nombre, fecha, colores, rutas y precios— tu evento tiene su propia web."
+  />
+
+  <div class="container-x space-y-16 py-14">
+    <section aria-labelledby="t-inc">
+      <h2 id="t-inc" class="mb-6 text-3xl sm:text-4xl">Qué incluye</h2>
+      <dl class="grid gap-x-10 gap-y-6 sm:grid-cols-2">
+        {includes.map(([t, d]) => <div class="border-l-4 border-accent pl-4"><dt class="font-semibold">{t}</dt><dd class="text-muted">{d}</dd></div>)}
+      </dl>
+    </section>
+
+    <section aria-labelledby="t-pers" class="grid gap-6 lg:grid-cols-[1fr_2fr]">
+      <h2 id="t-pers" class="text-3xl sm:text-4xl">Qué se personaliza</h2>
+      <ul class="space-y-2">
+        <li>Nombre, fecha, hora, lugar y descripción del evento.</li>
+        <li>Colores de marca y logo (el contraste se verifica automáticamente).</li>
+        <li>Distancias, precios, cupos, edades y categorías.</li>
+        <li>Rutas a partir de tus archivos GPX.</li>
+        <li>Métodos e instrucciones de pago, WhatsApp y redes.</li>
+        <li>Resultados de ediciones anteriores, preguntas frecuentes, programa y patrocinadores.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="t-time" class="grid gap-6 lg:grid-cols-[1fr_2fr]">
+      <h2 id="t-time" class="text-3xl sm:text-4xl">Tiempos</h2>
+      <ol class="grid gap-4 sm:grid-cols-3">
+        {steps.map(([d, t]) => <li class="rounded-lg bg-surface p-5"><p class="eyebrow mb-1">{d}</p><p>{t}</p></li>)}
+      </ol>
+    </section>
+
+    <section aria-labelledby="t-oss" class="grid gap-6 lg:grid-cols-[1fr_2fr]">
+      <h2 id="t-oss" class="text-3xl sm:text-4xl">Código abierto</h2>
+      <p>
+        La plantilla es open source: si tienes un equipo técnico, puedes usarla gratis desde
+        <a class="font-semibold text-primary underline" href={site.repoUrl} rel="noopener">el repositorio</a>. Si prefieres que lo hagamos por ti, escríbenos.
+      </p>
+    </section>
+
+    <a class="btn-accent text-lg" href={whatsappLink(s.whatsapp, s.message)} target="_blank" rel="noopener">{s.cta}</a>
+  </div>
+</Base>
