@@ -1,6 +1,7 @@
 ---
 // Mapa interactivo (Leaflet + OpenStreetMap). Leaflet se descarga solo cuando
 // el mapa entra en pantalla, para no penalizar la carga inicial.
+import "leaflet/dist/leaflet.css"; // estático: se incluye solo en las páginas con mapa
 import type { RouteData } from "../lib/gpx";
 interface Props {
   route: RouteData;
@@ -28,7 +29,7 @@ const payload = JSON.stringify({ line: route.line, waypoints: route.waypoints })
   };
 
   async function mount(el: HTMLElement) {
-    const [{ default: L }] = await Promise.all([import("leaflet"), import("leaflet/dist/leaflet.css")]);
+    const { default: L } = await import("leaflet");
     const data = JSON.parse(el.dataset.routeMap!) as {
       line: [number, number][];
       waypoints: { km: number; type: string; label: string; lat: number; lng: number }[];

@@ -48,7 +48,7 @@ export const categories: Category[] = [
     waypoints: [
       { km: 0, type: "salida", label: "Salida — Parque Central" },
       { km: 3, type: "hidratacion", label: "Hidratación 1" },
-      { km: 5, type: "giro", label: "Retorno — Mirador" },
+      { km: 5, type: "giro", label: "Mirador del pinar" },
       { km: 6, type: "hidratacion", label: "Hidratación 2 + puesto médico" },
       { km: 8.5, type: "hidratacion", label: "Hidratación 3" },
       { km: 10, type: "meta", label: "Meta — Parque Central" },
@@ -74,7 +74,7 @@ export const categories: Category[] = [
       { km: 3, type: "hidratacion", label: "Hidratación 1" },
       { km: 6, type: "hidratacion", label: "Hidratación 2" },
       { km: 9, type: "hidratacion", label: "Hidratación 3 + gel" },
-      { km: 10.5, type: "giro", label: "Retorno — Aldea alta" },
+      { km: 10.5, type: "giro", label: "Aldea alta" },
       { km: 12, type: "medico", label: "Puesto médico" },
       { km: 15, type: "hidratacion", label: "Hidratación 4 + gel" },
       { km: 18, type: "hidratacion", label: "Hidratación 5" },

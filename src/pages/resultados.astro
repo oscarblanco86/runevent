@@ -36,8 +36,8 @@ const ranked = catOrder.flatMap((cat) => {
   </PageHeader>
 
   <div class="container-x py-10">
-    <form id="filters" class="grid gap-4 rounded-lg bg-surface p-4 sm:grid-cols-2 lg:grid-cols-5" role="search" aria-label="Filtrar resultados">
-      <div class="sm:col-span-2 lg:col-span-1">
+    <form id="filters" class="grid grid-cols-2 gap-3 rounded-lg bg-surface p-4 sm:gap-4 lg:grid-cols-5" role="search" aria-label="Filtrar resultados">
+      <div class="col-span-2 lg:col-span-1">
         <label class="label" for="f-q">Nombre o dorsal</label>
         <input class="field" id="f-q" name="q" type="search" placeholder="Ej. María o 2015" autocomplete="off" />
       </div>
@@ -66,8 +66,8 @@ const ranked = catOrder.flatMap((cat) => {
       <div>
         <label class="label" for="f-sort">Orden</label>
         <select class="field" id="f-sort" name="sort">
-          <option value="asc">Más rápido primero</option>
-          <option value="desc">Más lento primero</option>
+          <option value="asc">Más rápido</option>
+          <option value="desc">Más lento</option>
         </select>
       </div>
     </form>

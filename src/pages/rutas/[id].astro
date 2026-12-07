@@ -19,7 +19,7 @@ const typeLabel: Record<string, string> = {
   meta: "Meta",
   hidratacion: "Hidratación",
   medico: "Médico",
-  giro: "Retorno",
+  giro: "Referencia",
 };
 ---
 
@@ -27,7 +27,7 @@ const typeLabel: Record<string, string> = {
   title={`Ruta ${c.name}`}
   description={`Mapa interactivo de la ruta ${c.name} de ${event.name}: ${fmtKm(c.distanceKm)}, ${r.gain} m de desnivel positivo, puntos de hidratación y descarga del GPX.`}
 >
-  <PageHeader eyebrow="Rutas" title={`Ruta ${c.name}`} lead={c.summary}>
+  <PageHeader eyebrow={`Ruta · ${fmtKm(c.distanceKm)}`} title={c.name} lead={c.summary}>
     <nav aria-label="Otras distancias" class="mt-6 flex flex-wrap gap-2">
       {
         categories.map((o) => (
