@@ -1,0 +1,63 @@
+---
+import { event } from "../data/event";
+import { site } from "../data/site";
+
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => path === href || path.startsWith(href);
+---
+
+<header class="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur">
+  <div class="container-x flex h-16 items-center justify-between gap-4">
+    <a href="/" class="flex items-center gap-2.5 font-display font-extrabold leading-none" style="font-stretch: 78%">
+      <img src={event.logo.src} alt="" width="36" height="36" class="size-9" />
+      <span class="text-lg uppercase">
+        {event.shortName}
+        <span class="block text-xs font-semibold tracking-[0.2em] text-muted">{event.edition}</span>
+      </span>
+      <span class="sr-only">— inicio</span>
+    </a>
+
+    <nav aria-label="Principal" class="hidden lg:block">
+      <ul class="flex items-center gap-6 font-medium">
+        {
+          site.nav.map((l) => (
+            <li>
+              <a
+                href={l.href}
+                aria-current={isCurrent(l.href) ? "page" : undefined}
+                class="py-2 hover:text-primary aria-[current=page]:text-primary aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8"
+              >
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      {event.registration.open && (
+        <a href="/inscripcion/" class="btn-primary min-h-10 px-4 text-sm sm:text-base">Inscribirme</a>
+      )}
+      <details class="group relative lg:hidden">
+        <summary class="flex size-11 cursor-pointer list-none items-center justify-center rounded-md border-2 border-line [&::-webkit-details-marker]:hidden" aria-label="Abrir menú">
+          <svg class="size-5 group-open:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          <svg class="hidden size-5 group-open:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </summary>
+        <nav aria-label="Menú móvil" class="absolute right-0 mt-2 w-64 rounded-md border border-line bg-paper p-2 shadow-lg">
+          <ul>
+            {
+              site.nav.map((l) => (
+                <li>
+                  <a href={l.href} aria-current={isCurrent(l.href) ? "page" : undefined} class="block rounded px-3 py-3 font-medium hover:bg-surface aria-[current=page]:bg-surface aria-[current=page]:text-primary">
+                    {l.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>

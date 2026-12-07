@@ -1,0 +1,19 @@
+---
+import { site } from "../data/site";
+---
+
+<div class="bg-ink text-paper text-sm">
+  <p class="container-x flex flex-wrap items-center justify-center gap-x-3 gap-y-1 py-2 text-center">
+    <span class="rounded-sm bg-accent px-1.5 py-0.5 text-xs font-bold tracking-wide text-on-accent uppercase">Demo</span>
+    <span>
+      {site.demo.label.replace(/^Demo — /, "")}. {site.demo.note}
+    </span>
+    {
+      site.sales.enabled && (
+        <a href={site.sales.url} class="font-semibold underline hover:no-underline">
+          Conocer {site.sales.agency}
+        </a>
+      )
+    }
+  </p>
+</div>

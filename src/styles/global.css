@@ -1,0 +1,127 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+
+/*
+ * Los colores NO se escriben aquí: Base.astro los inyecta en :root desde
+ * src/data/event.ts (--brand-*). Tailwind los expone como utilidades
+ * (bg-primary, text-muted, border-line…).
+ */
+@theme inline {
+  --color-primary: var(--brand-primary);
+  --color-on-primary: var(--brand-on-primary);
+  --color-accent: var(--brand-accent);
+  --color-on-accent: var(--brand-on-accent);
+  --color-ink: var(--brand-ink);
+  --color-paper: var(--brand-paper);
+  --color-surface: var(--brand-surface);
+  --color-muted: var(--brand-muted);
+  --color-line: color-mix(in oklab, var(--brand-ink) 14%, transparent);
+
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    font-stretch: 78%;
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--brand-accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  a {
+    text-underline-offset: 0.18em;
+  }
+  ::selection {
+    background: var(--brand-accent);
+    color: var(--brand-on-accent);
+  }
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+  .eyebrow {
+    @apply text-sm font-semibold tracking-[0.14em] uppercase text-primary;
+  }
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-6 font-semibold transition-colors;
+  }
+  .btn-primary {
+    @apply btn bg-primary text-on-primary hover:bg-ink;
+  }
+  .btn-accent {
+    @apply btn bg-accent text-on-accent hover:bg-ink hover:text-paper;
+  }
+  .btn-ghost {
+    @apply btn border-2 border-current;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Texto largo (reglamento, privacidad). */
+  .prose-run {
+    @apply max-w-prose;
+  }
+  .prose-run h2 {
+    @apply mt-10 mb-3 text-2xl;
+  }
+  .prose-run p,
+  .prose-run ul,
+  .prose-run ol {
+    @apply mb-4;
+  }
+  .prose-run ul {
+    @apply list-disc pl-6;
+  }
+  .prose-run ol {
+    @apply list-decimal pl-6;
+  }
+  .field {
+    @apply block w-full min-h-12 rounded-md border-2 border-line bg-white px-3 py-2 text-ink;
+  }
+  .field:focus {
+    @apply border-primary outline-none;
+  }
+  .field[aria-invalid="true"] {
+    border-color: #b42318;
+  }
+  .label {
+    @apply mb-1 block font-semibold;
+  }
+  .hint {
+    @apply mt-1 text-sm text-muted;
+  }
+  .error {
+    @apply mt-1 text-sm font-semibold;
+    color: #b42318;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

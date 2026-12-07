@@ -1,0 +1,66 @@
+---
+import "../styles/global.css";
+import { event } from "../data/event";
+import { site } from "../data/site";
+import DemoBanner from "../components/DemoBanner.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import SalesStrip from "../components/SalesStrip.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  /** Objeto JSON-LD opcional para esta página. */
+  jsonLd?: object;
+  noindex?: boolean;
+}
+const { title, description, jsonLd, noindex = false } = Astro.props;
+const fullTitle = `${title} | ${event.name} ${event.edition}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).toString();
+const ogImage = new URL(event.ogImage, Astro.site).toString();
+const c = event.colors;
+const brandVars = `:root{--brand-primary:${c.primary};--brand-on-primary:${c.onPrimary};--brand-accent:${c.accent};--brand-on-accent:${c.onAccent};--brand-ink:${c.ink};--brand-paper:${c.paper};--brand-surface:${c.surface};--brand-muted:${c.muted}}`;
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content={c.primary} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={site.ogLocale} />
+    <meta property="og:site_name" content={`${event.name} ${event.edition}`} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${event.name} ${event.edition}: ${event.tagline}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <style set:html={brandVars}></style>
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <slot name="head" />
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">
+      Saltar al contenido
+    </a>
+    {site.demo.enabled && <DemoBanner />}
+    <Header />
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+    {site.sales.enabled && <SalesStrip />}
+    <Footer />
+  </body>
+</html>

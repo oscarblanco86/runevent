@@ -1,0 +1,41 @@
+---
+import { event, whatsappLink } from "../data/event";
+import { site } from "../data/site";
+import { fmtDate } from "../lib/format";
+---
+
+<footer class="bg-surface text-ink">
+  <div class="container-x grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="lg:col-span-2">
+      <p class="font-display text-2xl font-extrabold uppercase" style="font-stretch: 78%">{event.name} {event.edition}</p>
+      <p class="mt-2 text-muted">
+        {fmtDate(event.startDate, { dateStyle: "long" })} · {event.venue.city}, {event.venue.country}
+      </p>
+      <p class="mt-1 text-muted">Organiza: {event.organizer.name}</p>
+    </div>
+    <nav aria-label="Pie de página">
+      <p class="mb-3 font-semibold">El evento</p>
+      <ul class="space-y-2">
+        {site.nav.map((l) => <li><a class="text-muted hover:text-ink hover:underline" href={l.href}>{l.label}</a></li>)}
+        {site.footerLinks.map((l) => <li><a class="text-muted hover:text-ink hover:underline" href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+    <div>
+      <p class="mb-3 font-semibold">Contacto</p>
+      <ul class="space-y-2 text-muted">
+        <li><a class="hover:text-ink hover:underline" href={whatsappLink(event.contact.whatsapp, `Hola, tengo una consulta sobre ${event.name}.`)} target="_blank" rel="noopener">WhatsApp {event.contact.phoneDisplay}</a></li>
+        <li><a class="hover:text-ink hover:underline" href={`mailto:${event.contact.email}`}>{event.contact.email}</a></li>
+        {event.social.map((s) => <li><a class="hover:text-ink hover:underline" href={s.url} rel="noopener">{s.label}</a></li>)}
+      </ul>
+    </div>
+  </div>
+  <div class="border-t border-line">
+    <p class="container-x flex flex-wrap justify-between gap-2 py-5 text-sm text-muted">
+      <span>© {event.edition} {event.organizer.name}</span>
+      <span>
+        Sitio creado con la plantilla {site.demo.templateName} de <a class="font-semibold text-ink underline hover:no-underline" href={site.sales.url}>{site.sales.agency}</a>
+        · <a class="underline hover:no-underline" href={site.repoUrl} rel="noopener">Código abierto</a>
+      </span>
+    </p>
+  </div>
+</footer>
