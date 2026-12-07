@@ -41,7 +41,7 @@ Creada por [CoderHN](https://coderhn.dev), agencia digital de Honduras. La demo 
 | Rutas | `/rutas/` y `/rutas/<id>/` | Mapa Leaflet + OpenStreetMap, perfil de elevación, desnivel +/−, hidratación, salida/meta, descarga del GPX |
 | Inscripción | `/inscripcion/` | Formulario completo con validación en el navegador, pantalla de confirmación con instrucciones de pago y botón de WhatsApp con el resumen. **No guarda datos** |
 | Resultados | `/resultados/` | Búsqueda por nombre o dorsal, filtros por distancia, rama y categoría, orden por tiempo, filtros compartibles por URL, tarjetas en móvil |
-| Calculadoras | `/calculadoras/` | Ritmo/tiempo/distancia, predictor de Riegel, parciales por km (constante o segunda mitad más rápida), zonas Karvonen, VDOT |
+| Calculadoras | `/calculadoras/` | Ritmo/tiempo/distancia, predictor de Riegel, parciales por km (constante o segunda mitad más rápida), zonas Karvonen, VO₂máx estimado |
 | Info del corredor | `/informacion/` | Entrega de kits, programa del día, estacionamiento, FAQ, contacto |
 | Reglamento y privacidad | `/reglamento/`, `/privacidad/` | Texto de ejemplo, marcado como demo |
 | Cómo funciona | `/como-funciona/` | Qué incluye la plantilla, qué se personaliza y en cuánto tiempo |
@@ -202,16 +202,16 @@ muestra siempre: *«Estimaciones orientativas, no sustituyen consejo médico ni 
 | Predictor (Riegel) | T₂ = T₁ × (D₂ / D₁)^1.06 |
 | Parciales | Ritmo medio; con «segunda mitad más rápida», 1.ª mitad × (1 + X %) y 2.ª × (1 − X %): el total no cambia. Los km que cruzan la mitad se reparten exactamente |
 | Zonas FC (Karvonen) | objetivo = (FCmáx − FCreposo) × %intensidad + FCreposo. FCmáx manual o estimada con Tanaka (208 − 0.7 × edad), marcada como aproximada |
-| VDOT (Daniels y Gilbert) | VO2 = −4.60 + 0.182258·v + 0.000104·v²; %VO2máx = 0.8 + 0.1894393·e^(−0.012778·t) + 0.2989558·e^(−0.1932605·t); VDOT = VO2 / %VO2máx (v en m/min, t en min). Los tiempos equivalentes se obtienen invirtiendo la fórmula por bisección |
+| VO₂máx estimado (Daniels y Gilbert, 1979) | VO2 = −4.60 + 0.182258·v + 0.000104·v²; %VO2máx = 0.8 + 0.1894393·e^(−0.012778·t) + 0.2989558·e^(−0.1932605·t); VO₂máx estimado = VO2 / %VO2máx (v en m/min, t en min). Los tiempos equivalentes se obtienen invirtiendo la fórmula por bisección |
 
-**Validación del VDOT.** Las pruebas comparan la fórmula con las tablas VDOT publicadas en
-*Daniels' Running Formula* para VDOT 40, 50, 55 y 60 en 5K, 10K, medio maratón y maratón
-(16 casos, tolerancia ±0.3). La fila VDOT 50 (5K 19:57, 10K 41:21, medio 1:31:35, maratón 3:10:49)
-y la fila VDOT 55 se contrastaron con tablas públicas. Los valores también se recalcularon aparte
+**Validación del VO₂máx estimado.** Las pruebas comparan la fórmula con las tablas de equivalencias
+publicadas en *Daniels' Running Formula* para los índices 40, 50, 55 y 60 en 5K, 10K, medio maratón
+y maratón (16 casos, tolerancia ±0.3). La fila 50 (5K 19:57, 10K 41:21, medio 1:31:35, maratón 3:10:49)
+y la fila 55 se contrastaron con tablas públicas. Los valores también se recalcularon aparte
 en Python con las mismas fórmulas: 5K en 19:57 → 49.95.
 
 Resultado actual: **42 pruebas, todas en verde** (formato de tiempos, ritmo, Riegel, parciales,
-Karvonen, VDOT, edad el día de la carrera y contraste de los colores de marca).
+Karvonen, VO₂máx estimado, edad el día de la carrera y contraste de los colores de marca).
 
 ## Rendimiento y accesibilidad
 
@@ -261,6 +261,8 @@ Cuando algo era ambiguo se eligió la opción más simple:
   afectar a los datos. Por compatibilidad con Astro 5 se fijó `@astrojs/language-server@2.16.16`
   (la 2.17 rompe `astro check`), y en `astro.config.mjs` el plugin de Tailwind lleva un *cast*
   de tipos (Tailwind 4.3 tipa contra Vite 7; Astro 5 usa Vite 6).
+- **Sin el nombre comercial del índice de Daniels** (es marca registrada): la calculadora se llama
+  «VO₂máx estimado». Usa las ecuaciones publicadas por Daniels y Gilbert, citadas como fuente.
 - **Tipografía**: texto con fuentes del sistema y títulos con *Archivo Narrow* 700 (estática,
   ~20 KB, precargada). Una fuente variable con eje de anchura multiplicaba el coste de layout en móvil.
 - **Un archivo TS por tipo de dato** en vez de *content collections*: se edita igual, se tipa

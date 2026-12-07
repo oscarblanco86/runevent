@@ -89,21 +89,21 @@ export const vo2AtVelocity = (v: number) => -4.6 + 0.182258 * v + 0.000104 * v *
 export const pctVo2Max = (tMin: number) =>
   0.8 + 0.1894393 * Math.exp(-0.012778 * tMin) + 0.2989558 * Math.exp(-0.1932605 * tMin);
 
-/** VDOT a partir de un resultado: distancia en metros y tiempo en segundos. */
-export function vdot(distanceM: number, timeSec: number): number {
+/** VO2máx estimado (ml/kg/min) a partir de un resultado: distancia en metros y tiempo en segundos. */
+export function vo2maxEstimate(distanceM: number, timeSec: number): number {
   const tMin = timeSec / 60;
   const v = distanceM / tMin;
   return vo2AtVelocity(v) / pctVo2Max(tMin);
 }
 
-/** Tiempo (s) equivalente en otra distancia para un VDOT dado (bisección sobre vdot()). */
-export function timeForVdot(targetVdot: number, distanceM: number): number {
+/** Tiempo (s) equivalente en otra distancia para un VO2máx estimado dado (bisección sobre vo2maxEstimate()). */
+export function timeForVo2max(target: number, distanceM: number): number {
   let lo = 60; // 1 min
   let hi = 60 * 60 * 10; // 10 h
   for (let i = 0; i < 80; i++) {
     const mid = (lo + hi) / 2;
-    // A mayor tiempo, menor VDOT.
-    if (vdot(distanceM, mid) > targetVdot) lo = mid;
+    // A mayor tiempo, menor VO2máx estimado.
+    if (vo2maxEstimate(distanceM, mid) > target) lo = mid;
     else hi = mid;
   }
   return (lo + hi) / 2;

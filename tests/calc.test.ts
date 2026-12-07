@@ -12,8 +12,8 @@ import {
   riegel,
   splits,
   timeFor,
-  timeForVdot,
-  vdot,
+  timeForVo2max,
+  vo2maxEstimate,
 } from "../src/lib/calc";
 import { event } from "../src/data/event";
 
@@ -79,10 +79,10 @@ describe("Karvonen", () => {
   it("Tanaka: 40 años → 180", () => expect(hrMaxTanaka(40)).toBe(180));
 });
 
-// Referencia: tablas VDOT de "Daniels' Running Formula" (J. Daniels, 3.ª ed.).
-// Cada tiempo de la tabla corresponde a un VDOT entero; la fórmula debe
+// Referencia: tablas de equivalencias de "Daniels' Running Formula" (J. Daniels, 3.ª ed.).
+// Cada tiempo de la tabla corresponde a un índice entero; la fórmula debe
 // devolver ese valor con un margen de ±0.3.
-describe("VDOT (Daniels y Gilbert)", () => {
+describe("VO2máx estimado (Daniels y Gilbert)", () => {
   const table: [number, number, string][] = [
     [40, 5000, "24:08"],
     [40, 10000, "50:03"],
@@ -101,12 +101,12 @@ describe("VDOT (Daniels y Gilbert)", () => {
     [60, 21097.5, "1:18:09"],
     [60, 42195, "2:43:25"],
   ];
-  it.each(table)("VDOT %i ↔ %i m en %s", (expected, dist, time) => {
-    expect(Math.abs(vdot(dist, t(time)) - expected)).toBeLessThan(0.3);
+  it.each(table)("índice %i ↔ %i m en %s", (expected, dist, time) => {
+    expect(Math.abs(vo2maxEstimate(dist, t(time)) - expected)).toBeLessThan(0.3);
   });
-  it("timeForVdot es la inversa de vdot", () => {
-    const v = vdot(10000, 2700);
-    expect(timeForVdot(v, 10000)).toBeCloseTo(2700, 3);
+  it("timeForVo2max es la inversa de vo2maxEstimate", () => {
+    const v = vo2maxEstimate(10000, 2700);
+    expect(timeForVo2max(v, 10000)).toBeCloseTo(2700, 3);
   });
 });
 

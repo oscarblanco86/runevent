@@ -14,14 +14,14 @@ const sections = [
   ["predictor", "Predictor de tiempos"],
   ["splits", "Parciales por km"],
   ["zonas", "Zonas de frecuencia cardíaca"],
-  ["vdot", "VDOT"],
+  ["vo2max", "VO₂máx estimado"],
 ];
 const disclaimer = "Estimaciones orientativas, no sustituyen consejo médico ni de un entrenador.";
 ---
 
 <Base
   title="Calculadoras para corredores"
-  description="Calcula ritmo, tiempo y distancia, predice tiempos con la fórmula de Riegel, arma tus parciales por km, tus zonas de frecuencia cardíaca (Karvonen) y tu VDOT."
+  description="Calcula ritmo, tiempo y distancia, predice tiempos con la fórmula de Riegel, arma tus parciales por km, tus zonas de frecuencia cardíaca (Karvonen) y tu VO₂máx estimado."
 >
   <PageHeader eyebrow="Herramientas" title="Calculadoras" lead={`Prepara tu ${event.shortName}: ritmos, parciales, zonas y predicciones con fórmulas publicadas.`}>
     <p class="mt-5 inline-block rounded-md border-2 border-ink bg-accent px-4 py-2 font-semibold text-on-accent" role="note">
@@ -157,14 +157,14 @@ const disclaimer = "Estimaciones orientativas, no sustituyen consejo médico ni 
         </form>
       </section>
 
-      <!-- 5. VDOT -->
-      <section id="vdot" aria-labelledby="t-vdot" class="scroll-mt-24">
-        <h2 id="t-vdot" class="text-3xl">VDOT (Daniels)</h2>
+      <!-- 5. VO2máx estimado -->
+      <section id="vo2max" aria-labelledby="t-vo2max" class="scroll-mt-24">
+        <h2 id="t-vo2max" class="text-3xl">VO₂máx estimado</h2>
         <p class="mt-2 text-muted">
-          Índice de rendimiento de Jack Daniels y Jimmy Gilbert a partir de una carrera. Con <span class="num">v</span> en m/min y <span class="num">t</span> en minutos:
-          VO₂ = −4,60 + 0,182258·v + 0,000104·v²; %VO₂máx = 0,8 + 0,1894393·e<sup>−0,012778·t</sup> + 0,2989558·e<sup>−0,1932605·t</sup>; VDOT = VO₂ / %VO₂máx.
+          Estimación del consumo máximo de oxígeno a partir de una carrera, con las ecuaciones publicadas por Jack Daniels y Jimmy Gilbert (1979). No sustituye una prueba de laboratorio. Con <span class="num">v</span> en m/min y <span class="num">t</span> en minutos:
+          VO₂ = −4,60 + 0,182258·v + 0,000104·v²; %VO₂máx = 0,8 + 0,1894393·e<sup>−0,012778·t</sup> + 0,2989558·e<sup>−0,1932605·t</sup>; VO₂máx estimado = VO₂ / %VO₂máx.
         </p>
-        <form data-calc="vdot" class="mt-5 grid gap-4 sm:grid-cols-3" novalidate>
+        <form data-calc="vo2max" class="mt-5 grid gap-4 sm:grid-cols-3" novalidate>
           <div>
             <label class="label" for="v-dist">Distancia (km)</label>
             <input class="field num" id="v-dist" name="dist" inputmode="decimal" list="dist-list" placeholder="10" required autocomplete="off" />
@@ -174,7 +174,7 @@ const disclaimer = "Estimaciones orientativas, no sustituyen consejo médico ni 
             <input class="field num" id="v-time" name="time" inputmode="numeric" placeholder="50:00" required aria-describedby="v-time-h" autocomplete="off" />
             <p class="hint" id="v-time-h">h:mm:ss o mm:ss</p>
           </div>
-          <div class="flex items-start sm:pt-7"><button class="btn-primary w-full" type="submit">Calcular VDOT</button></div>
+          <div class="flex items-start sm:pt-7"><button class="btn-primary w-full" type="submit">Calcular VO₂máx</button></div>
           <output class="block sm:col-span-3" aria-live="polite" data-out></output>
         </form>
       </section>
@@ -187,7 +187,7 @@ const disclaimer = "Estimaciones orientativas, no sustituyen consejo médico ni 
 </Base>
 
 <script>
-  import { distanceFrom, formatTime, hrMaxTanaka, karvonenZones, paceFrom, parseTime, riegel, splits, timeFor, timeForVdot, vdot } from "../lib/calc";
+  import { distanceFrom, formatTime, hrMaxTanaka, karvonenZones, paceFrom, parseTime, riegel, splits, timeFor, timeForVo2max, vo2maxEstimate } from "../lib/calc";
 
   const refs = [
     { km: 5, label: "5K" },
@@ -271,15 +271,15 @@ const disclaimer = "Estimaciones orientativas, no sustituyen consejo médico ni 
         : `<p class="mb-2 text-sm text-muted">FC máxima: ${max} ppm · reposo: ${rest} ppm.</p>`;
       return head + table(["Zona", "Intensidad", "Pulsaciones"], rows, "Zonas de frecuencia cardíaca por el método de Karvonen") + note;
     },
-    vdot(f) {
+    vo2max(f) {
       const d = num(f.get("dist"));
       const t = parseTime(String(f.get("time") ?? ""));
       if (!(d >= 1.5 && d <= 50)) return err("Usa una distancia entre 1,5 y 50 km.");
       if (!(t > 0)) return err("Revisa el formato del tiempo (por ejemplo 50:00).");
-      const v = vdot(d * 1000, t);
-      if (!(v > 15 && v < 90)) return err("El resultado queda fuera del rango de las tablas (VDOT 15–90). Revisa los datos.");
-      const rows = refs.map((r) => [r.label, formatTime(timeForVdot(v, r.km * 1000)), `${formatTime(timeForVdot(v, r.km * 1000) / r.km)} /km`]);
-      return big("Tu VDOT", nf(v, 1)) + table(["Distancia", "Tiempo equivalente", "Ritmo"], rows, "Tiempos equivalentes para tu VDOT") + note;
+      const v = vo2maxEstimate(d * 1000, t);
+      if (!(v > 15 && v < 90)) return err("El resultado queda fuera del rango habitual (15–90 ml/kg/min). Revisa los datos.");
+      const rows = refs.map((r) => [r.label, formatTime(timeForVo2max(v, r.km * 1000)), `${formatTime(timeForVo2max(v, r.km * 1000) / r.km)} /km`]);
+      return big("Tu VO₂máx estimado", `${nf(v, 1)} ml/kg/min`) + table(["Distancia", "Tiempo equivalente", "Ritmo"], rows, "Tiempos equivalentes para tu VO₂máx estimado") + note;
     },
   };
 
