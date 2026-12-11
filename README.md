@@ -321,6 +321,8 @@ Placeholders, marcados en el sitio:
 
 Pendiente:
 
+- Abrir el pull request de `feat/inscripciones-backend` hacia `main` (la rama ya está en GitHub:
+  <https://github.com/oscarblanco86/runevent/pull/new/feat/inscripciones-backend>). Borrar este punto al fusionar.
 - Cupos en tiempo real en inicio y `/categorias/` (son estáticos; `/inscripcion/` y el panel sí usan la base de datos).
 - Correo de confirmación, asignación de dorsales y pasarela real (hay contrato y simulación: ver docs).
 - Versión en inglés (no se pidió; la estructura de `src/data/` lo permitiría).
