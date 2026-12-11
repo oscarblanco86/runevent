@@ -1,0 +1,32 @@
+---
+// Página de la PASARELA SIMULADA (PAYMENT_PROVIDER=mock). Imita la página de
+// pago alojada de una pasarela real. No pide ni guarda datos de tarjeta.
+import Base from "../../layouts/Base.astro";
+import { fmtMoney } from "../../lib/format";
+import { activeProvider } from "../../server/payments";
+import { getStore } from "../../server/store";
+
+export const prerender = false;
+
+if (activeProvider().id !== "mock") return new Response("No disponible", { status: 404 });
+const ref = Astro.url.searchParams.get("ref") ?? "";
+const payment = await getStore().getPayment("mock", ref);
+if (!payment) return new Response("Cobro no encontrado", { status: 404 });
+const reg = await getStore().get(payment.registrationId);
+---
+
+<Base title="Pasarela de pago simulada" description="Pasarela de pago de prueba." noindex>
+  <section class="container-x max-w-xl py-16">
+    <p class="eyebrow mb-2">Pasarela simulada · solo pruebas</p>
+    <h1 class="text-4xl">Pagar {fmtMoney(payment.amount)}</h1>
+    <p class="mt-3 text-muted">Inscripción {reg?.code} · {reg?.firstName} {reg?.lastName}</p>
+    <p class="mt-6 rounded-md bg-surface p-4 text-sm">
+      Aquí una pasarela real pediría los datos de la tarjeta en <strong>su</strong> sitio (nunca en el nuestro). Esta simulación solo te deja elegir el resultado: al hacerlo, se envía un webhook firmado al servidor, igual que haría la pasarela.
+    </p>
+    <form method="post" action="/api/pagos/simulado" class="mt-8 flex flex-wrap gap-3">
+      <input type="hidden" name="ref" value={ref} />
+      <button name="decision" value="aprobar" class="btn-primary text-lg">Aprobar pago</button>
+      <button name="decision" value="rechazar" class="btn-ghost">Rechazar pago</button>
+    </form>
+  </section>
+</Base>

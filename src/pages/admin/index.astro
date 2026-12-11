@@ -1,0 +1,35 @@
+---
+import Admin from "../../layouts/Admin.astro";
+import AdminDashboard from "../../components/admin/AdminDashboard.vue";
+import { event } from "../../data/event";
+import { site } from "../../data/site";
+import { sessionUser } from "../../server/auth";
+import { reportCategories } from "../../server/report-context";
+import { getStore } from "../../server/store";
+import { activeProvider } from "../../server/payments";
+
+export const prerender = false;
+
+const user = sessionUser(Astro.cookies);
+if (!user) return Astro.redirect("/admin/login/");
+const store = getStore();
+const registrations = await store.list(event.edition);
+const config = {
+  eventName: `${event.name} ${event.edition}`,
+  raceDate: event.startDate,
+  timeZone: event.timezone,
+  closesAt: event.registration.closesAt,
+  currencySymbol: event.registration.currencySymbol,
+  shirtSizes: event.registration.shirtSizes,
+  shirtCuts: event.registration.shirtCuts.map(({ id, label }) => ({ id, label })),
+  logistics: event.logistics,
+  categories: reportCategories(),
+  storeKind: store.kind,
+  provider: activeProvider().id,
+  demo: site.demo.enabled,
+};
+---
+
+<Admin title="Panel">
+  <AdminDashboard client:load config={config} initial={registrations} user={user} />
+</Admin>

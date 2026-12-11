@@ -7,7 +7,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build",
+    "build": "astro check && vue-tsc --noEmit && astro build",
     "preview": "astro preview",
     "test": "vitest run",
     "astro": "astro",
@@ -20,18 +20,23 @@
     "node": ">=20"
   },
   "dependencies": {
+    "@astrojs/netlify": "^6.6.5",
     "@astrojs/sitemap": "^3.7.7",
+    "@astrojs/vue": "^5.1.4",
     "@fontsource/archivo-narrow": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^5.18.2",
     "leaflet": "^1.9.4",
-    "tailwindcss": "^4.3.5"
+    "postgres": "^3.4.11",
+    "tailwindcss": "^4.3.5",
+    "vue": "^3.5.47"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.6",
     "@types/leaflet": "^1.9.23",
     "typescript": "^5.9.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "vue-tsc": "^2.2.12"
   },
   "overrides": {
     "@astrojs/language-server": "2.16.16"

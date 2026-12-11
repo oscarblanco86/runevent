@@ -1,0 +1,34 @@
+---
+import Admin from "../../layouts/Admin.astro";
+import { event } from "../../data/event";
+import { adminPassword, sessionUser } from "../../server/auth";
+import { isDemo } from "../../server/env";
+
+export const prerender = false;
+
+if (sessionUser(Astro.cookies)) return Astro.redirect("/admin/");
+const error = Astro.url.searchParams.get("error");
+const disabled = !adminPassword();
+---
+
+<Admin title="Entrar">
+  <section class="mx-auto max-w-sm px-5 py-20">
+    <p class="eyebrow mb-2">{event.name} {event.edition}</p>
+    <h1 class="mb-6 text-4xl">Panel de inscripciones</h1>
+    {
+      disabled ? (
+        <p class="rounded-md border-2 border-ink p-4">El panel está desactivado: configura la variable <code>ADMIN_PASSWORD</code> en el servidor.</p>
+      ) : (
+        <form method="post" action="/api/admin/login" class="space-y-4">
+          <div>
+            <label class="label" for="password">Contraseña</label>
+            <input class="field" id="password" name="password" type="password" required autocomplete="current-password" aria-describedby={error ? "login-e" : undefined} aria-invalid={error ? "true" : "false"} />
+            {error && <p id="login-e" class="error" role="alert">Contraseña incorrecta.</p>}
+          </div>
+          <button class="btn-primary w-full">Entrar</button>
+          {isDemo() && <p class="text-sm text-muted">Demo: la contraseña es <strong>demo</strong>.</p>}
+        </form>
+      )
+    }
+  </section>
+</Admin>

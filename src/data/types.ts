@@ -64,13 +64,28 @@ export interface EventConfig {
     closesAt: string;
     currency: string;
     currencySymbol: string;
+    /** Prefijo del código de inscripción que ve el corredor (p. ej. VN27-00042). */
+    codePrefix: string;
     shirtSizes: string[];
+    /** Cortes de camiseta. `forBranch` preselecciona el corte según la rama. */
+    shirtCuts: { id: string; label: string; forBranch?: Branch }[];
+    /** Opciones de «¿Cómo te enteraste?». */
+    referralSources: string[];
     payment: {
       methods: PaymentMethod[];
       /** Plazo para pagar tras inscribirse. */
       deadlineHours: number;
       instructions: string[];
     };
+  };
+  /** Parámetros de logística para los reportes del panel. */
+  logistics: {
+    /** Porcentaje extra de medallas de finalista sobre los inscritos (reposición, invitados). */
+    medalMarginPct: number;
+    /** Porcentaje extra de camisetas por talla. */
+    shirtMarginPct: number;
+    /** Lugares premiados: general por rama y por categoría de edad y rama. */
+    podium: { general: number; byAgeGroup: number };
   };
   /** Información práctica para el corredor. */
   runnerInfo: {

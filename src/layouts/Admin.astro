@@ -1,0 +1,29 @@
+---
+// Layout del panel: sin franjas comerciales ni navegación pública, y noindex.
+import "../styles/global.css";
+import { event } from "../data/event";
+
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+const c = event.colors;
+const brandVars = `:root{--brand-primary:${c.primary};--brand-on-primary:${c.onPrimary};--brand-accent:${c.accent};--brand-on-accent:${c.onAccent};--brand-ink:${c.ink};--brand-paper:${c.paper};--brand-surface:${c.surface};--brand-muted:${c.muted}}`;
+Astro.response.headers.set("cache-control", "no-store");
+Astro.response.headers.set("x-robots-tag", "noindex, nofollow");
+---
+
+<!doctype html>
+<html lang="es-HN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title} | Panel {event.shortName} {event.edition}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style set:html={brandVars}></style>
+  </head>
+  <body class="min-h-dvh bg-paper">
+    <main id="main"><slot /></main>
+  </body>
+</html>

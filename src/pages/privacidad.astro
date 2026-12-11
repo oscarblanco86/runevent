@@ -18,8 +18,8 @@ import { site } from "../data/site";
         <>
           <h2>En esta demo</h2>
           <p>
-            Este sitio es una demostración. El formulario de inscripción se valida en tu navegador y <strong>no envía ni guarda tus datos en ningún servidor</strong>.
-            Si pulsas «Enviar resumen por WhatsApp», el mensaje sale desde tu teléfono y tú decides si lo envías. El sitio no usa cookies ni analítica.
+            Este sitio es una demostración. Si te inscribes, los datos se guardan solo en la memoria de un servidor de prueba, se borran cuando se reinicia y
+            el pago es simulado: no uses datos reales. El sitio no usa cookies de seguimiento ni analítica (el panel de la organización usa una cookie de sesión).
           </p>
           <p>El mapa de rutas descarga mosaicos de OpenStreetMap, que recibe tu dirección IP según su propia política de privacidad.</p>
         </>
@@ -30,7 +30,19 @@ import { site } from "../data/site";
     <p>{event.organizer.name}. Contacto: {event.contact.email}.</p>
 
     <h2>Datos que recogemos</h2>
-    <p>Nombre, documento de identidad, fecha de nacimiento, rama, talla de camiseta, correo, teléfono, contacto de emergencia y, si los compartes, datos de salud relevantes para una emergencia.</p>
+    <p>
+      Nombre, documento de identidad, fecha de nacimiento, rama, nacionalidad y ciudad de residencia, correo, teléfono, corte y talla de camiseta, club,
+      contacto de emergencia y, si los compartes, tipo de sangre y datos de salud relevantes para una emergencia. Para menores de edad, el nombre,
+      documento y teléfono de la madre, el padre o el tutor.
+    </p>
+    <p>
+      Como prueba de tu aceptación guardamos la versión de la exoneración que aceptaste, la fecha y hora, tu dirección IP y el navegador desde el que te
+      inscribiste. Los pagos con tarjeta los procesa la pasarela de pago en su propio sitio: nosotros no vemos ni guardamos los datos de tu tarjeta,
+      solo el resultado del cobro y su número de referencia.
+    </p>
+    <p>
+      Los datos de salud solo los ve el personal de la organización y el equipo médico del evento.
+    </p>
 
     <h2>Para qué los usamos</h2>
     <ul>

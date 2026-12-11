@@ -11,7 +11,7 @@ export const site = {
     enabled: true,
     label: "Demo — plantilla de CoderHN",
     /** Texto de la franja superior. */
-    text: "Plantilla de CoderHN con un evento ficticio. Los datos no se guardan.",
+    text: "Plantilla de CoderHN con un evento ficticio. Las inscripciones y pagos son de prueba.",
     templateName: "RunEvent",
   },
   sales: {

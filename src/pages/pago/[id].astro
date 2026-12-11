@@ -1,0 +1,132 @@
+---
+// Estado de una inscripción y de su pago: /pago/<id>/
+// Es la «URL de retorno» de la pasarela y la página de instrucciones del pago manual.
+// El id es un UUID aleatorio: quien no tiene el enlace no puede adivinarlo.
+import Base from "../../layouts/Base.astro";
+import { event, whatsappLink } from "../../data/event";
+import { categories } from "../../data/categories";
+import { site } from "../../data/site";
+import { fmtDate, fmtMoney } from "../../lib/format";
+import { effectiveStatus, STATUS_LABEL } from "../../lib/registration";
+import { activeProvider } from "../../server/payments";
+import { getStore } from "../../server/store";
+
+export const prerender = false;
+
+const reg = await getStore().get(Astro.params.id ?? "");
+if (!reg) return new Response("Inscripción no encontrada", { status: 404 });
+Astro.response.headers.set("cache-control", "no-store");
+Astro.response.headers.set("x-robots-tag", "noindex");
+
+const status = effectiveStatus(reg);
+const cat = categories.find((c) => c.id === reg.categoryId)!;
+const group = cat.ageGroups.find((g) => g.id === reg.ageGroupId);
+const provider = activeProvider();
+const pay = event.registration.payment;
+const result = Astro.url.searchParams.get("resultado");
+const when = (iso: string | null) => (iso ? fmtDate(iso, { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }) : "");
+const waMsg = [
+  `Hola, me inscribí en ${event.name} ${event.edition}.`,
+  `Código: ${reg.code}`,
+  `Nombre: ${reg.firstName} ${reg.lastName}`,
+  `Distancia: ${cat.name}`,
+  `Total: ${fmtMoney(reg.price)}`,
+  "",
+  "Adjunto mi comprobante de pago.",
+].join("\n");
+---
+
+<Base title={`Inscripción ${reg.code}`} description="Estado de tu inscripción y pago." noindex>
+  <section class="container-x max-w-3xl py-12">
+    <p class="eyebrow mb-2">Inscripción {reg.code}</p>
+
+    {
+      status === "pagada" && (
+        <>
+          <h1 class="text-4xl sm:text-5xl">¡Listo, {reg.firstName.split(" ")[0]}! Tu cupo está confirmado.</h1>
+          <p class="mt-3 text-lg">Te esperamos en la {cat.name}. Guarda este enlace: es tu comprobante de inscripción.</p>
+        </>
+      )
+    }
+    {
+      status === "pendiente" && (
+        <>
+          <h1 class="text-4xl sm:text-5xl">Tu cupo está reservado: falta el pago</h1>
+          {result === "rechazado" && (
+            <p class="mt-4 rounded-md border-2 p-3 font-semibold" style="border-color:#b42318;color:#b42318" role="alert">
+              El pago fue rechazado. Puedes intentarlo de nuevo o pagar por transferencia.
+            </p>
+          )}
+          <p class="mt-3 text-lg">
+            Paga <strong>{fmtMoney(reg.price)}</strong> antes del <strong>{when(reg.expiresAt)}</strong>. Si no, el cupo se libera.
+          </p>
+        </>
+      )
+    }
+    {
+      (status === "vencida" || status === "cancelada" || status === "reembolsada") && (
+        <>
+          <h1 class="text-4xl sm:text-5xl">Inscripción {STATUS_LABEL[status].toLowerCase()}</h1>
+          <p class="mt-3 text-lg">
+            {status === "vencida" ? "El plazo para pagar terminó y el cupo se liberó. Si ya pagaste, escríbenos con tu comprobante." : `Escríbenos a ${event.contact.email} si tienes dudas.`}
+          </p>
+          {status === "vencida" && <a href={`/inscripcion/?categoria=${cat.id}`} class="btn-primary mt-6">Inscribirme de nuevo</a>}
+        </>
+      )
+    }
+    {site.demo.enabled && <p class="mt-4 rounded-md bg-surface p-3 text-sm font-semibold">Demo: inscripción guardada en un servidor de prueba. No es una inscripción real.</p>}
+
+    {
+      status === "pendiente" && (
+        <div class="mt-8 space-y-8">
+          {provider.id !== "manual" && (
+            <form method="post" action="/api/pagos/checkout">
+              <input type="hidden" name="id" value={reg.id} />
+              <button class="btn-primary text-lg">Pagar en línea ({provider.label})</button>
+            </form>
+          )}
+          <div>
+            <h2 class="mb-4 text-2xl">{provider.id === "manual" ? "Cómo pagar" : "O paga por transferencia o depósito"}</h2>
+            <div class="grid gap-4 sm:grid-cols-2">
+              {pay.methods.map((m) => (
+                <div class="rounded-lg border-2 border-line p-5">
+                  <p class="eyebrow mb-2">{m.type === "transferencia" ? "Transferencia" : "Depósito"}</p>
+                  <dl class="space-y-1 text-sm">
+                    <div><dt class="inline text-muted">Banco: </dt><dd class="inline font-semibold">{m.bank}</dd></div>
+                    <div><dt class="inline text-muted">A nombre de: </dt><dd class="inline font-semibold">{m.accountName}</dd></div>
+                    <div><dt class="inline text-muted">Cuenta: </dt><dd class="num inline font-semibold">{m.accountNumber}</dd></div>
+                    <div><dt class="inline text-muted">Tipo: </dt><dd class="inline">{m.accountType}</dd></div>
+                  </dl>
+                </div>
+              ))}
+            </div>
+            <p class="mt-4">Escribe el código <strong class="num">{reg.code}</strong> en la referencia o el concepto.</p>
+            <ol class="mt-4 list-decimal space-y-2 pl-6">{pay.instructions.map((i) => <li>{i}</li>)}</ol>
+            <a class="btn-accent mt-6 text-lg" href={whatsappLink(event.contact.whatsapp, waMsg)} target="_blank" rel="noopener">Enviar comprobante por WhatsApp</a>
+          </div>
+        </div>
+      )
+    }
+
+    <h2 class="mt-12 mb-3 text-2xl">Resumen</h2>
+    <dl class="divide-y divide-line border-y border-line">
+      {
+        [
+          ["Estado", STATUS_LABEL[status]],
+          ["Nombre", `${reg.firstName} ${reg.lastName}`],
+          ["Distancia", cat.name],
+          ["Categoría", `${group?.label ?? "—"} · ${reg.branch === "F" ? "Femenina" : "Masculina"}`],
+          ["Camiseta", `${event.registration.shirtCuts.find((c) => c.id === reg.shirtCut)?.label ?? reg.shirtCut} · ${reg.shirtSize}`],
+          ["Total", fmtMoney(reg.price)],
+          ...(reg.paidAt ? [["Pagada", `${when(reg.paidAt)} · ref. ${reg.paymentReference ?? ""}`]] : []),
+          ["Exoneración", `Versión ${reg.waiverVersion}, aceptada el ${when(reg.waiverAcceptedAt)}`],
+        ].map(([k, v]) => (
+          <div class="grid grid-cols-[8rem_1fr] gap-3 py-2">
+            <dt class="text-muted">{k}</dt>
+            <dd class="font-semibold">{v}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+</Base>

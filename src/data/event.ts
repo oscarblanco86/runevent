@@ -59,7 +59,13 @@ export const event: EventConfig = {
     closesAt: "2027-03-07T23:59:00-06:00",
     currency: "HNL",
     currencySymbol: "L",
+    codePrefix: "VN27",
     shirtSizes: ["XS", "S", "M", "L", "XL", "XXL"],
+    shirtCuts: [
+      { id: "dama", label: "Corte dama", forBranch: "F" },
+      { id: "caballero", label: "Corte caballero", forBranch: "M" },
+    ],
+    referralSources: ["Redes sociales", "Un amigo o familiar", "Mi club", "Otra carrera", "Radio o TV", "Otro"],
     payment: {
       methods: [
         {
@@ -85,6 +91,11 @@ export const event: EventConfig = {
         "Recibirás la confirmación de tu cupo en un plazo máximo de 24 horas hábiles.",
       ],
     },
+  },
+  logistics: {
+    medalMarginPct: 5,
+    shirtMarginPct: 5,
+    podium: { general: 3, byAgeGroup: 3 },
   },
   runnerInfo: {
     kitPickup: {

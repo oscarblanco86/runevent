@@ -39,7 +39,9 @@ Creada por [CoderHN](https://coderhn.dev), agencia digital de Honduras. La demo 
 | Inicio | `/` | Hero con fecha, lugar y cuenta regresiva; distancias con precio y cupo; ruta destacada con perfil; patrocinadores; FAQ corta |
 | Categorías y precios | `/categorias/` | Precio, cupo (estático), edad mínima, tiempo límite, categorías por edad y rama, qué incluye el kit |
 | Rutas | `/rutas/` y `/rutas/<id>/` | Mapa Leaflet + OpenStreetMap, perfil de elevación, desnivel +/−, hidratación, salida/meta, descarga del GPX |
-| Inscripción | `/inscripcion/` | Formulario completo con validación en el navegador, pantalla de confirmación con instrucciones de pago y botón de WhatsApp con el resumen. **No guarda datos** |
+| Inscripción | `/inscripcion/` | Isla Vue: primero la **exoneración** (sin aceptarla no se muestra el formulario), luego los datos. Guarda en base de datos, reserva el cupo y abre la pasarela de pago. Ver [docs/backend-inscripciones.md](docs/backend-inscripciones.md) |
+| Pago | `/pago/<id>/` | Estado de la inscripción, reintento de pago, instrucciones de transferencia y comprobante. Ver [docs/pasarela-de-pago.md](docs/pasarela-de-pago.md) |
+| Panel | `/admin/` | Isla Vue con contraseña: inscritos, cupos, ingresos, medallas por distancia, camisetas por corte y talla, edades, procedencia, clubes, menores, salud y CSV. Ver [docs/panel-y-reportes.md](docs/panel-y-reportes.md) |
 | Resultados | `/resultados/` | Búsqueda por nombre o dorsal, filtros por distancia, rama y categoría, orden por tiempo, filtros compartibles por URL, tarjetas en móvil |
 | Calculadoras | `/calculadoras/` | Ritmo/tiempo/distancia, predictor de Riegel, parciales por km (constante o segunda mitad más rápida), zonas Karvonen, VO₂máx estimado |
 | Info del corredor | `/informacion/` | Entrega de kits, programa del día, estacionamiento, FAQ, contacto |
@@ -54,8 +56,11 @@ categoría, Open Graph 1200×630, canonical, `lang="es-HN"`, sitemap, `robots.tx
 - [Astro 5](https://astro.build) (sitio 100 % estático) + TypeScript estricto
 - [Tailwind CSS 4](https://tailwindcss.com) (configuración en CSS)
 - [Leaflet](https://leafletjs.com) + mosaicos de OpenStreetMap (sin API key)
-- [Vitest](https://vitest.dev) para las fórmulas
-- Despliegue estático en [Netlify](https://www.netlify.com)
+- [Vue 3](https://vuejs.org) en islas de Astro (`@astrojs/vue`): formulario de inscripción y panel
+- Servidor bajo demanda solo en inscripción, pagos, panel y `/api` (`@astrojs/netlify`); el resto sigue siendo estático
+- PostgreSQL ([Supabase](https://supabase.com) u otro) con el driver [`postgres`](https://github.com/porsager/postgres); sin base de datos, memoria (demo)
+- [Vitest](https://vitest.dev) para las fórmulas, la validación, los reportes y el flujo de pago
+- Despliegue en [Netlify](https://www.netlify.com)
 
 JavaScript en el navegador **solo** donde hace falta: cuenta regresiva, mapa (Leaflet se descarga
 cuando el mapa entra en pantalla), calculadoras, filtros de resultados y formulario. El perfil de
@@ -85,21 +90,29 @@ src/
     schedule.ts         programa del día
     sponsors.ts         patrocinadores por nivel
     site.ts             navegación, modo demo y franja comercial
+    waiver.ts           exoneración de responsabilidad (texto + versión)
     types.ts            tipos de todo lo anterior
   lib/
     calc.ts             fórmulas de las calculadoras (funciones puras)
     gpx.ts              lectura de GPX en el build: distancia, desnivel, perfil, puntos
     format.ts           fechas, dinero y distancias en es-HN
     seo.ts              JSON-LD SportsEvent
+    registration.ts     modelo y validación de la inscripción (navegador y servidor)
+    reports.ts          reportes del panel y CSV
+  server/               solo servidor: store/ (Postgres, memoria), payments/, auth, reglas de negocio
   components/           componentes sin textos del evento
+    registration/       isla Vue del formulario
+    admin/              isla Vue del panel
   layouts/Base.astro    <head> (SEO, OG, colores de marca) + franjas + header/footer
-  pages/                una página por sección
+  pages/                una página por sección (+ pago/, admin/ y api/ bajo demanda)
+db/schema.sql           esquema PostgreSQL / Supabase
+docs/                   backend, pasarela de pago, panel y reportes
 public/
   routes/<id>.gpx       un GPX por distancia (el nombre = id de la categoría)
   sponsors/             logos de patrocinadores
   logo.svg, favicon.svg, og.png, hero-placeholder.svg
 scripts/                generadores e importadores (ver abajo)
-tests/calc.test.ts
+tests/                  fórmulas, inscripción y reportes; postgres.test.ts con TEST_DATABASE_URL
 ```
 
 ## Crear un evento nuevo
@@ -177,9 +190,10 @@ En `src/data/site.ts`:
 - `sales.enabled = false` quita la franja comercial de CoderHN.
 - Cambia `repoUrl` o quita el enlace del pie si no aplica.
 
-Si algún día se guardan inscripciones de verdad (por ejemplo con Netlify Forms o una base de
-datos), hacen falta una política de privacidad real y un consentimiento real. La plantilla, a
-propósito, **no** incluye backend, pasarela de pago ni cuentas de usuario.
+Para inscripciones reales hacen falta además base de datos, contraseña del panel y pasarela (o
+pago manual): sigue la lista de comprobación de
+[docs/backend-inscripciones.md](docs/backend-inscripciones.md#producción-lista-de-comprobación).
+También una exoneración, un reglamento y una política de privacidad revisados por un abogado.
 
 ## Despliegue en Netlify
 
@@ -214,6 +228,10 @@ Resultado actual: **42 pruebas, todas en verde** (formato de tiempos, ritmo, Rie
 Karvonen, VO₂máx estimado, edad el día de la carrera y contraste de los colores de marca).
 
 ## Rendimiento y accesibilidad
+
+> Las mediciones de abajo son anteriores al backend de inscripciones. `/inscripcion/` ahora se
+> sirve bajo demanda y carga Vue: no se ha vuelto a medir (el rendimiento quedó en segundo plano
+> en esta etapa).
 
 Lighthouse 13 en **móvil** (emulación por defecto: Moto G Power, 4× CPU, 4G lenta). En local,
 contra `npm run preview`:
@@ -303,10 +321,10 @@ Placeholders, marcados en el sitio:
 
 Pendiente:
 
-- Cupos en tiempo real (en la demo son estáticos). Requeriría un backend, que queda fuera de alcance.
+- Cupos en tiempo real en inicio y `/categorias/` (son estáticos; `/inscripcion/` y el panel sí usan la base de datos).
+- Correo de confirmación, asignación de dorsales y pasarela real (hay contrato y simulación: ver docs).
 - Versión en inglés (no se pidió; la estructura de `src/data/` lo permitiría).
 - Fotografía real del evento y del recorrido.
-- Si se activan inscripciones reales: almacenamiento, consentimiento y política reales.
 
 ## Auditoría de Alpha Running Club
 
